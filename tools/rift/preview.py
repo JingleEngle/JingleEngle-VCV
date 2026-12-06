@@ -22,7 +22,7 @@ for r in range(33):
     knob(x, y, [6.3, 5.0, 4.0][t]); knob(x - 4.3, y + 11, 3.0); jack(x + 3.9, y + 11)
 x, y = P.bend_pos(33); knob(x, y, 5.0); jack(x + 3.9, y + 11)
 x, y = P.bend_pos(34); btn(x - 3.7, y - 1, '#f33'); btn(x - 3.7, y + 13, '#39f'); jack(x + 3.3, y - 1); jack(x + 3.3, y + 13)
-x, y = P.bend_pos(35); knob(x, y - 1, 5.0); els.append(f'<circle cx="{x}" cy="{y+13}" r="1.5" fill="#600"/>')
+x, y = P.bend_pos(35); knob(x, y, 5.0); knob(x - 4.3, y + 11, 3.0); jack(x + 3.9, y + 11); els.append(f'<circle cx="{x+5.6}" cy="{y-7.4}" r="1.5" fill="#600"/>')
 for x in (5.08, P.W - 10.16):
     for y in (2.54, P.H - 2.54): els.append(f'<circle cx="{x+2.54:.2f}" cy="{y:.2f}" r="2.2" fill="#444" stroke="#999" stroke-width="0.3"/>')
 if os.environ.get('NOBG'):

@@ -33,6 +33,7 @@ struct Rift : Module {
         ENUMS(BEND_CV_PARAM, NUM_BENDS),
         BEND_RANDOM_PARAM,
         BEND_SLEW_PARAM,
+        BEND_SLEW_CV_PARAM,
         PARAMS_LEN
     };
     enum InputId {
@@ -46,6 +47,7 @@ struct Rift : Module {
         BEND_AMOUNT_CV_INPUT,
         ENUMS(BEND_CV_INPUT, NUM_BENDS),
         BEND_RESET_TRIG_INPUT, BEND_RANDOM_TRIG_INPUT,
+        BEND_SLEW_CV_INPUT,
         INPUTS_LEN
     };
     enum OutputId { LEFT_OUTPUT, RIGHT_OUTPUT, OUTPUTS_LEN };
@@ -148,6 +150,8 @@ struct Rift : Module {
         configInput(BEND_RANDOM_TRIG_INPUT, "Random trigger (randomizes all bends)");
         // 1 ms .. 2 s, exponential; default 50 ms (enough to stop knob clicks)
         configParam(BEND_SLEW_PARAM, 0.f, 1.f, 0.5147f, "Bend slew (glide time for all bend knobs and their CV)", " ms", 2000.f, 1.f);
+        configParam(BEND_SLEW_CV_PARAM, -1.f, 1.f, 0.f, "Bend slew CV", "%", 0.f, 100.f);
+        configInput(BEND_SLEW_CV_INPUT, "Bend slew CV (±10 V × attenuverter sweeps the full range)");
 
         configInput(LEFT_INPUT, "Left");
         configInput(RIGHT_INPUT, "Right");
@@ -212,8 +216,11 @@ struct Rift : Module {
         if (inputs[BEND_AMOUNT_CV_INPUT].isConnected())
             amount += inputs[BEND_AMOUNT_CV_INPUT].getVoltage() * 0.1f;
         amount = clamp(amount, 0.f, 1.f);
-        const float slewKnob = params[BEND_SLEW_PARAM].getValue();
-        if (slewKnob != lastSlewKnob) {   // exp() only when the SLEW knob moves
+        float slewKnob = params[BEND_SLEW_PARAM].getValue();
+        if (inputs[BEND_SLEW_CV_INPUT].isConnected())
+            slewKnob = clamp(slewKnob + inputs[BEND_SLEW_CV_INPUT].getVoltage() * 0.1f
+                                        * params[BEND_SLEW_CV_PARAM].getValue(), 0.f, 1.f);
+        if (std::fabs(slewKnob - lastSlewKnob) > 1e-5f) {   // pow() only when SLEW (or its CV) moves
             lastSlewKnob = slewKnob;
             reverb.setSlew(0.001 * std::pow(2000.0, (double)slewKnob));
         }
@@ -493,6 +500,7 @@ static Vec bendPos(int r) {
     const int col = r % 9, row = r / 9;
     return Vec(kBendX0 + kBendColW * 0.5f + kBendColW * col, kBendY0 + kBendRowH * row + 11.f);
 }
+static constexpr float kGuardDx = 5.6f;   // GUARD lamp, right of the SLEW title
 static Vec bendAtten(int r) { Vec p = bendPos(r); return Vec(p.x - 4.3f, p.y + 11.f); }
 static Vec bendJack(int r)  { Vec p = bendPos(r); return Vec(p.x + 3.9f, p.y + 11.f); }
 
@@ -580,8 +588,12 @@ struct RiftWidget : ModuleWidget {
             addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(p.x + 3.3f, p.y - 1.f)), module, Rift::BEND_RESET_TRIG_INPUT));
             addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(p.x + 3.3f, p.y + 13.f)), module, Rift::BEND_RANDOM_TRIG_INPUT));
             p = bendPos(35);
-            addParam(createParamCentered<RoundBlackKnob>(mm2px(Vec(p.x, p.y - 1.f)), module, Rift::BEND_SLEW_PARAM));
-            const Vec gP(p.x, p.y + 13.f);
+            // SLEW laid out like a bend cell: knob, attenuverter, CV jack
+            addParam(createParamCentered<RoundBlackKnob>(mm2px(p), module, Rift::BEND_SLEW_PARAM));
+            addParam(createParamCentered<Trimpot>(mm2px(bendAtten(35)), module, Rift::BEND_SLEW_CV_PARAM));
+            addInput(createInputCentered<DarkPJ301MPort>(mm2px(bendJack(35)), module, Rift::BEND_SLEW_CV_INPUT));
+            // GUARD lamp sits beside the SLEW title
+            const Vec gP(p.x + kGuardDx, p.y - 7.4f);
             addChild(createLightCentered<MediumLight<RedLight>>(mm2px(gP), module, Rift::GUARD_LIGHT));
         }
 
