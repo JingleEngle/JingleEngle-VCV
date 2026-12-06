@@ -12,7 +12,7 @@ def knob(x, y, r): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}" fill="
 def jack(x, y): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.9" fill="#333" stroke="#999" stroke-width="0.4"/><circle cx="{x:.2f}" cy="{y:.2f}" r="1.6" fill="#000"/>')
 def btn(x, y, c='#eee'): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#444" stroke="#888" stroke-width="0.3"/><circle cx="{x:.2f}" cy="{y:.2f}" r="1.6" fill="{c}" fill-opacity="0.6"/>')
 for x in (6.2, 15.0, 35.4, 45.9, 54.7): jack(x, P.IO_Y)
-knob(26.2, P.IO_Y, 4.0)
+knob(26.2, P.IO_Y, 4.0); els.append(f'<circle cx="56.9" cy="{P.IO_Y-4.9:.2f}" r="1.0" fill="#650"/>')
 for i in range(12):
     g = P.plateau_cell(i); knob(*g['knob'], 5.0); knob(*g['atten'], 3.0); jack(*g['jack'])
 by = P.BY

@@ -28,3 +28,5 @@ test/rift/fuzzAB.csv
 test/rift/sweep.csv
 test/rift/demos/
 __pycache__/
+test/rift/limiter
+test/rift/librift.so

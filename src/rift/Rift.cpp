@@ -11,6 +11,7 @@
 #include "../plugin.hpp"
 #include "../PatchMigration.hpp"
 #include "dsp/RiftDSP.hpp"
+#include "dsp/RiftLimiter.hpp"
 #include "RiftRank.hpp"
 
 using namespace rift;
@@ -54,6 +55,7 @@ struct Rift : Module {
     enum LightId {
         FREEZE_LIGHT, CLEAR_LIGHT, FREEZE_TOGGLE_LIGHT, TUNED_MODE_LIGHT, DIFFUSE_INPUT_LIGHT,
         GUARD_LIGHT, BEND_RESET_LIGHT, BEND_RANDOM_LIGHT,
+        LIMIT_LIGHT,
         LIGHTS_LEN
     };
 
@@ -78,6 +80,11 @@ struct Rift : Module {
     bool freezeButtonState = false, freezeToggle = false, freeze = false, frozen = false;
     int preDelayCVSensState = 0, inputSensitivityState = 0;
     bool softDriveOutput = false;
+    // Output limiter (Rift addition): on by default, ceiling picked in the menu
+    OutputLimiter limiter;
+    bool limiterOn = true;
+    int limiterCeilingIdx = 1;
+    static constexpr float kCeilings[3] = {5.f, 8.f, 10.f};
     bool clear = false, cleared = true, fadeOut = false, fadeIn = false;
     float leftInput = 0.f, rightInput = 0.f;
     int tuned = 0;
@@ -177,11 +184,13 @@ struct Rift : Module {
         configBypass(RIGHT_INPUT, RIGHT_OUTPUT);
 
         configLight(GUARD_LIGHT, "Runaway guard active");
+        configLight(LIMIT_LIGHT, "Output limiter reducing gain");
 
         reverb.setSampleRate(APP->engine->getSampleRate());
         envelope.setSampleRate(APP->engine->getSampleRate());
         envelope.setTime(0.004f);
         envelope.value = 1.f;
+        limiter.setSampleRate(APP->engine->getSampleRate());
         lightDivider.setDivision(256);
     }
 
@@ -189,6 +198,8 @@ struct Rift : Module {
         reverb.setSampleRate(e.sampleRate);
         lastSlewKnob = -1.f;
         envelope.setSampleRate(e.sampleRate);
+        limiter.setSampleRate(e.sampleRate);
+        limiter.reset();
         bendCounter = 0;
         pushBends();
     }
@@ -282,9 +293,14 @@ struct Rift : Module {
             leftOutput = tanhDrive(leftOutput * saturatorPreGain, saturatorDrive) * saturatorPostGain;
             rightOutput = tanhDrive(rightOutput * saturatorPreGain, saturatorDrive) * saturatorPostGain;
         }
-        // Final guard: never let a non-finite value onto a cable.
+        // Never let a non-finite value onto a cable.
         if (!std::isfinite(leftOutput)) leftOutput = 0.f;
         if (!std::isfinite(rightOutput)) rightOutput = 0.f;
+        // Output limiter: stereo-linked brickwall, no lookahead, untouched below the ceiling
+        if (limiterOn) {
+            limiter.ceiling = kCeilings[clamp(limiterCeilingIdx, 0, 2)];
+            limiter.process(leftOutput, rightOutput);
+        }
         outputs[LEFT_OUTPUT].setVoltage(clamp(leftOutput, -10.f, 10.f));
         outputs[RIGHT_OUTPUT].setVoltage(clamp(rightOutput, -10.f, 10.f));
 
@@ -296,6 +312,8 @@ struct Rift : Module {
             lights[DIFFUSE_INPUT_LIGHT].setBrightness(diffuseInput > 0.5f ? 1.f : 0.f);
             lights[CLEAR_LIGHT].setBrightness(clear ? 1.f : 0.f);
             lights[GUARD_LIGHT].setBrightnessSmooth(reverb.guardLevel() < 0.999 ? 1.f : 0.f, dt);
+            // brightness follows gain reduction: dim at a touch, full at 6 dB or more
+            lights[LIMIT_LIGHT].setBrightnessSmooth(limiterOn ? clamp(limiter.reductionDb() / 6.f + (limiter.active() ? 0.15f : 0.f), 0.f, 1.f) : 0.f, dt);
             lights[BEND_RESET_LIGHT].setBrightness(
                 (params[BEND_RESET_PARAM].getValue() > 0.f || resetTrigIn.isHigh()) ? 1.f : 0.f);
             lights[BEND_RANDOM_LIGHT].setBrightness(
@@ -432,6 +450,8 @@ struct Rift : Module {
         json_object_set_new(rootJ, "inputSensitivity", json_integer(inputSensitivityState));
         json_object_set_new(rootJ, "outputSaturation", json_boolean(softDriveOutput));
         json_object_set_new(rootJ, "runawayGuard", json_boolean(reverb.runawayGuard));
+        json_object_set_new(rootJ, "outputLimiter", json_boolean(limiterOn));
+        json_object_set_new(rootJ, "limiterCeiling", json_integer(limiterCeilingIdx));
         return rootJ;
     }
 
@@ -441,6 +461,8 @@ struct Rift : Module {
         if (json_t* j = json_object_get(rootJ, "inputSensitivity")) inputSensitivityState = (int)json_integer_value(j);
         if (json_t* j = json_object_get(rootJ, "outputSaturation")) softDriveOutput = json_boolean_value(j);
         if (json_t* j = json_object_get(rootJ, "runawayGuard")) reverb.runawayGuard = json_boolean_value(j);
+        if (json_t* j = json_object_get(rootJ, "outputLimiter")) limiterOn = json_boolean_value(j);
+        if (json_t* j = json_object_get(rootJ, "limiterCeiling")) limiterCeilingIdx = clamp((int)json_integer_value(j), 0, 2);
     }
 };
 
@@ -545,6 +567,8 @@ struct RiftWidget : ModuleWidget {
         addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(35.4f, kIoY)), module, Rift::PRE_DELAY_CV_INPUT));
         addOutput(createOutputCentered<DarkPJ301MPort>(mm2px(Vec(45.9f, kIoY)), module, Rift::LEFT_OUTPUT));
         addOutput(createOutputCentered<DarkPJ301MPort>(mm2px(Vec(54.7f, kIoY)), module, Rift::RIGHT_OUTPUT));
+        // LIMIT lamp beside the OUT title
+        addChild(createLightCentered<SmallLight<YellowLight>>(mm2px(Vec(56.9f, kIoY - 4.9f)), module, Rift::LIMIT_LIGHT));
 
         for (int i = 0; i < 12; ++i) {
             addParam(createParamCentered<RoundBlackKnob>(mm2px(cellKnob(i)), module, kCells[i].param));
@@ -608,6 +632,11 @@ struct RiftWidget : ModuleWidget {
         menu->addChild(createBoolPtrMenuItem("Runaway guard", "", &module->reverb.runawayGuard));
 
         menu->addChild(new MenuSeparator);
+        menu->addChild(createMenuLabel("Output"));
+        menu->addChild(createBoolPtrMenuItem("Output limiter", "", &module->limiterOn));
+        menu->addChild(createIndexPtrSubmenuItem("Limiter ceiling", {"5 V", "8 V", "10 V"}, &module->limiterCeilingIdx));
+
+        menu->addChild(new MenuSeparator);
         menu->addChild(createSubmenuItem("Patches from older versions", "", [](Menu* sub) {
             sub->addChild(createMenuLabel("Fixed copies are saved beside the original."));
             sub->addChild(createMenuItem("Fix a patch made with the separate Rift or Fractolian plugins…", "", [] { jingleengle::convertPatchFile(false); }));
@@ -621,5 +650,7 @@ struct RiftWidget : ModuleWidget {
         menu->addChild(createBoolPtrMenuItem("Output saturation", "", &module->softDriveOutput));
     }
 };
+
+constexpr float Rift::kCeilings[3];   // C++11: out-of-class definition for odr-use
 
 Model* modelRift = createModel<Rift, RiftWidget>("Rift");
