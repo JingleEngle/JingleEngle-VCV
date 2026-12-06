@@ -5,7 +5,7 @@ Modules by JingleEngle (JingleEngle). Everything installs as one plugin, so all 
 | Module | Size | What it is | Guide |
 |---|---|---|---|
 | **Fractolian** | 24 HP | Polyphonic fractal oscillator (up to 16 voices). Blend four seeded fractal sources on an XY pad, choose from fourteen formulas, zoom into the wave, and save up to 16 tones. | [The Fractolian Companion](docs/manual.md) |
-| **Rift** | 41 HP | Circuit-bent Valley Plateau reverb. Plateau's controls on the left; on the right a knob, attenuverter and CV input for each of the 33 constants hidden in its Dattorro plate algorithm, ranked by how much each changes the sound. STOCK and RANDOM have trigger inputs. | [Rift guide](docs/rift.md) |
+| **Rift** | 41 HP | Circuit-bent Valley Plateau reverb. Plateau's controls on the left; on the right a knob, attenuverter and CV input for each of the 33 constants hidden in its Dattorro plate algorithm, ranked by how much each changes the sound. STOCK and RANDOM have trigger inputs. | [Rift: A Survey of the Deep Plate](docs/rift.md) |
 
 **Coming from the separate Fractolian or Rift plugins?** Delete the old `Fractolian`, `JingleEngleFractal`, `Rift` or `Trench` folder when you install (step 4 below). Older patches show those modules as missing; fix them from either module's right-click menu: **Patches from older versions > Fix a patch made with the separate Fractolian or Rift plugins…**. It writes a fixed copy beside the original. Your Rack presets carry over by themselves. [Details in the manual](docs/manual.md#opening-patches-made-before-265).
 
