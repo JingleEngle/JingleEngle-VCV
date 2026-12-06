@@ -1,0 +1,50 @@
+name: Build JingleEngle for Windows
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    env:
+      RACK_SDK_VERSION: 2.6.6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            make curl tar unzip zip jq zstd diffutils
+      - name: Get official Rack SDK
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p .sdk
+          curl --fail --location --retry 3 "https://vcvrack.com/downloads/Rack-SDK-${RACK_SDK_VERSION}-win-x64.zip" -o .sdk/Rack-SDK.zip
+          unzip -q .sdk/Rack-SDK.zip -d .sdk
+          test -f .sdk/Rack-SDK/plugin.mk
+      - name: Compile and package actual Rack plugin
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          slug=$(jq -er .slug plugin.json)
+          version=$(jq -er .version plugin.json)
+          make -j2 RACK_DIR="$PWD/.sdk/Rack-SDK" dist
+          package="dist/$slug-$version-win-x64.vcvplugin"
+          mkdir .check
+          zstd -dc "$package" | tar -xf - -C .check
+          test -s ".check/$slug/plugin.dll"
+          cmp plugin.json ".check/$slug/plugin.json"
+          cmp res/FractalXY.svg ".check/$slug/res/FractalXY.svg"
+          cmp res/Rift.svg ".check/$slug/res/Rift.svg"
+          cmp res/Rift-background.jpg ".check/$slug/res/Rift-background.jpg"
+          target="dist/JingleEngle-$version-win-x64.vcvplugin"
+          [ "$package" = "$target" ] || mv "$package" "$target"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JingleEngle-Windows-x64
+          path: dist/*.vcvplugin
+          if-no-files-found: error
