@@ -12,7 +12,11 @@ Modules by JingleEngle (JingleEngle). Everything installs as one plugin, so all 
 ## Downloads
 
 <!-- downloads:start -->
-The first JingleEngle builds will appear here.
+Latest version: **2.7.0**
+
+- [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.0-win-x64.vcvplugin)
+- [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.0-mac-arm64.vcvplugin)
+- [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.0-mac-x64.vcvplugin)
 <!-- downloads:end -->
 
 ## Install
