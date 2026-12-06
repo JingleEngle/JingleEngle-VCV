@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.3
+
+- Rift: the background photo is now 1230 × 760 (2× the panel's 100 % size, was 4×) and is loaded with mipmaps, so it looks smooth instead of grainy at normal zoom and stays sharp up to 200 % and on HiDPI screens. Video memory for the background drops from about 15 MB to about 5 MB (shared by all Rifts). The plugin download is about 0.5 MB smaller.
+
 ## 2.7.2
 
 - Rift: **output limiter**, on by default. It rides the volume rather than cutting peaks off: a stereo-linked level follower (1 ms attack, 250 ms release) with a soft knee turns the level down smoothly from 6 dB below the ceiling and holds loud signals about 3 dB under it. A gentle saturator rounds off any fast transient that still gets through, so the output never passes the ceiling (5, 8 or 10 V; 8 V by default). No lookahead, so no added delay, and below the knee the sound is untouched. Right-click > Output to switch it off or change the ceiling.
