@@ -29,8 +29,9 @@ Every knob's tooltip shows its rank and the stock Plateau value. Double-click a 
 * **STOCK** resets all bends. The jack beside the button does the same on a trigger (rising edge past about 1 V).
 * **SLEW** sets one glide time for all 33 bend knobs and their CV, from 1 ms to 2 s (default 50 ms). It has its own CV input and attenuverter (±10 V × the attenuverter sweeps the whole range), so you can tighten or loosen the glide under modulation. Turning a delay-length or tap knob without slew jumps the read point and clicks. In the click test, a hand-speed turn produced spikes up to 390× the normal high-frequency level with no slew; with 30–100 ms of slew no knob clicked. What's left is the pitch bend you'd expect from a moving delay. Slew also smooths RANDOM jumps and fast CV. The output taps now move fractionally too, which is still bit-exact at stock.
 * **RANDOM** rolls new values for all 33 bend knobs (only the bends, never the Plateau controls). Values stay inside the tested limits. The jack beside the button rolls new values on a trigger, so a clock or gate can re-bend the reverb in time.
+* **Output limiter** (on by default): a stereo-linked brickwall on the outputs. It has no lookahead, so it adds no delay, and below its ceiling it changes nothing (Rift still matches Plateau sample for sample). Above the ceiling it pulls the level down instantly, holds 20 ms, and lets go over 150 ms. The small yellow **LIMIT** lamp beside the OUT title glows while it is working, brighter the harder it works. Choose the ceiling (5, 8 or 10 V; 8 V by default) or switch it off under right-click > *Output*.
 * **GUARD** (the red lamp beside the SLEW title) lights up when the runaway guard is holding down a self-oscillation (see below).
-* Right-click menu: *Randomize bends only* (stays inside the tested limits), *Runaway guard* on/off, and Plateau's own options (pre-delay CV sensitivity, input sensitivity, output saturation).
+* Right-click menu: *Randomize bends only* (stays inside the tested limits), *Runaway guard* on/off, *Output limiter* on/off and its ceiling, and Plateau's own options (pre-delay CV sensitivity, input sensitivity, output saturation).
 
 ## What's done to keep it from blowing up
 
@@ -45,7 +46,7 @@ Changing Plateau's constants directly can crash Rack or kill the audio in severa
    * It stays out of the way in Hold/Freeze and when LOOP is above 1, where sustain is the whole point.
 6. **Knob ranges cut back where tests found runaway.** TK G2 stops at +0.9, LFO2/LFO4 at +½ octave, EXCUR at +1 octave, and GLOBAL at +½ octave.
 
-What's still possible, on purpose: about 2 % of fully random bend settings ring loud enough while signal is going in to hit the ±10 V output clamp. Plateau's tuned mode already does this when stock. Turn on *Output saturation* if you'd like soft clipping instead.
+What's still possible, on purpose: about 2 % of fully random bend settings ring loud enough while signal is going in to reach the output ceiling. Plateau's tuned mode already does this when stock. The output limiter catches these; with it switched off they hit the ±10 V clamp, and *Output saturation* gives soft clipping instead.
 
 ## Plateau quirks Rift keeps
 

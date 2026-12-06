@@ -12,6 +12,7 @@ if [ -n "$VALLEY" ]; then
     "$VALLEY/Plateau/Dattorro.cpp" "$VALLEY/dsp/filters/OnePoleFilters.cpp" "$VALLEY/utilities/Utilities.cpp"
   ./parity
 fi
+$CXX -O2 -std=c++17 -o limiter limiter.cpp && ./limiter
 ./stress motion | awk '{n+=$NF} END {print NR " knobs dragged end-to-end, safety resets: " n}'
 ./guardstock | tail -1
 ./stress fuzz 1000 7 > fuzz.csv 2>/dev/null && python3 verdict.py fuzz.csv
