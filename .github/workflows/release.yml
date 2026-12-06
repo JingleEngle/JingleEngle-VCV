@@ -1,0 +1,38 @@
+name: Make JingleEngle release
+# Makes a GitHub release for the version in plugin.json, using the packages
+# already published in builds/ by "Publish JingleEngle downloads".
+# Run that workflow first. Notes come from that version's CHANGELOG section.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c "import json; print(json.load(open('plugin.json'))['version'])")
+          files=(builds/JingleEngle-$version-win-x64.vcvplugin builds/JingleEngle-$version-mac-arm64.vcvplugin builds/JingleEngle-$version-mac-x64.vcvplugin)
+          for f in "${files[@]}"; do [ -f "$f" ] || { echo "Missing $f: run Publish JingleEngle downloads first"; exit 1; }; done
+          if gh release view "v$version" >/dev/null 2>&1; then echo "Release v$version already exists"; exit 1; fi
+          python3 - "$version" > notes.md <<'PY'
+          import re, sys
+          v = sys.argv[1]
+          log = open('CHANGELOG.md').read()
+          m = re.search(r'^## ' + re.escape(v) + r'\n(.*?)(?=^## |\Z)', log, re.S | re.M)
+          body = m.group(1).strip() if m else ''
+          print(body)
+          print()
+          print('**Install:** quit Rack, delete any old `JingleEngle`, `Fractolian`, `JingleEngleFractal` or `Rift` folder from your Rack plugins folder, drop the `.vcvplugin` for your computer into it, and start Rack.')
+          print()
+          print('- Windows: `win-x64`')
+          print('- Mac with Apple Silicon (M1 or newer): `mac-arm64`')
+          print('- Mac with an Intel processor: `mac-x64`')
+          PY
+          gh release create "v$version" "${files[@]}" --target "$GITHUB_SHA" --title "JingleEngle $version" --notes-file notes.md --latest
