@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1
+
+- Rift: **SLEW** now has a CV input and attenuverter, laid out like a bend cell (±10 V × attenuverter sweeps the whole 1 ms – 2 s range).
+- Rift: the **GUARD** lamp moved up beside the SLEW title to make room.
+
 ## 2.7.0
 
 Fractolian and Rift are now one plugin, **JingleEngle**. Both modules appear under JingleEngle in the module browser.

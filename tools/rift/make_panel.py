@@ -288,7 +288,7 @@ def bend_section(order, labels):
     x, y = bend_pos(34); o.append(label('STOCK', x, y - 7.4)); o.append(label('RANDOM', x, y + 13.0 - 5.4))
     for yy in (y - 1.0, y + 13.0):   # button -> trigger jack link
         o.append(connector(x - 0.7, x - 0.6, yy))
-    x, y = bend_pos(35); o.append(label('SLEW', x, y - 7.4)); o.append(label('GUARD', x, y + 13.0 - 3.6))
+    x, y = bend_pos(35); o.append(label('SLEW', x - 1.6, y - 7.4))   # GUARD lamp at x+5.6 on the title line
     return ''.join(o)
 
 def build(root=ROOT):
