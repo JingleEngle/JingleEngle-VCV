@@ -2,7 +2,7 @@
 
 ## 2.7.2
 
-- Rift: **output limiter**, on by default. Stereo-linked brickwall with no lookahead, so it adds no delay and leaves the sound untouched below the ceiling (5, 8 or 10 V; 8 V by default). Instant attack, 20 ms hold, 150 ms release. Right-click > Output to switch it off or change the ceiling.
+- Rift: **output limiter**, on by default. It rides the volume rather than cutting peaks off: a stereo-linked level follower (1 ms attack, 250 ms release) with a soft knee turns the level down smoothly from 6 dB below the ceiling and holds loud signals about 3 dB under it. A gentle saturator rounds off any fast transient that still gets through, so the output never passes the ceiling (5, 8 or 10 V; 8 V by default). No lookahead, so no added delay, and below the knee the sound is untouched. Right-click > Output to switch it off or change the ceiling.
 - Rift: a small yellow **LIMIT** lamp beside the OUT title glows while the limiter is reducing gain (brighter with more reduction).
 
 ## 2.7.1
