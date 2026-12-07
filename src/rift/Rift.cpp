@@ -15,6 +15,11 @@
 #include "dsp/RiftLimiter.hpp"
 #include "RiftRank.hpp"
 
+// Panel themes: the SVG art over the same background photo.
+static const int kThemeCount = 2;
+static const char* const kThemeNames[kThemeCount] = {"JingleEngle (default)", "jaynothin practical theme"};
+static const char* const kThemeFiles[kThemeCount] = {"res/Rift.svg", "res/Rift-jaynothin.svg"};
+
 using namespace rift;
 
 struct Rift : Module {
@@ -85,6 +90,9 @@ struct Rift : Module {
     OutputLimiter limiter;
     bool limiterOn = true;
     int limiterCeilingIdx = 1;
+    // Panel theme, saved with the patch: 0 = JingleEngle (default),
+    // 1 = "jaynothin practical theme" by Jay.
+    int theme = 0;
     static constexpr float kCeilings[3] = {5.f, 8.f, 10.f};
     bool clear = false, cleared = true, fadeOut = false, fadeIn = false;
     float leftInput = 0.f, rightInput = 0.f;
@@ -453,6 +461,7 @@ struct Rift : Module {
         json_object_set_new(rootJ, "runawayGuard", json_boolean(reverb.runawayGuard));
         json_object_set_new(rootJ, "outputLimiter", json_boolean(limiterOn));
         json_object_set_new(rootJ, "limiterCeiling", json_integer(limiterCeilingIdx));
+        json_object_set_new(rootJ, "theme", json_integer(theme));
         return rootJ;
     }
 
@@ -464,6 +473,7 @@ struct Rift : Module {
         if (json_t* j = json_object_get(rootJ, "runawayGuard")) reverb.runawayGuard = json_boolean_value(j);
         if (json_t* j = json_object_get(rootJ, "outputLimiter")) limiterOn = json_boolean_value(j);
         if (json_t* j = json_object_get(rootJ, "limiterCeiling")) limiterCeilingIdx = clamp((int)json_integer_value(j), 0, 2);
+        if (json_t* j = json_object_get(rootJ, "theme")) theme = clamp((int)json_integer_value(j), 0, kThemeCount - 1);
     }
 };
 
@@ -532,6 +542,23 @@ static Vec bendJack(int r)  { Vec p = bendPos(r); return Vec(p.x + 3.9f, p.y + 1
 // Photo background drawn underneath the SVG panel (Rack's SVG renderer can't
 // show embedded raster images). The SVG keeps the frame, labels and ornaments.
 struct RiftWidget : ModuleWidget {
+    int shownTheme = 0;
+
+    // Swap the panel art when the module's theme changes (menu or patch load).
+    void step() override {
+        if (module) {
+            const int t = clamp(static_cast<Rift*>(module)->theme, 0, kThemeCount - 1);
+            if (t != shownTheme) {
+                if (app::SvgPanel* panel = dynamic_cast<app::SvgPanel*>(getPanel())) {
+                    std::shared_ptr<window::Svg> svg = window::Svg::load(asset::plugin(pluginInstance, kThemeFiles[t]));
+                    if (svg) panel->setBackground(svg);   // a missing theme file leaves the current art in place
+                }
+                shownTheme = t;
+            }
+        }
+        ModuleWidget::step();
+    }
+
     RiftWidget(Rift* module) {
         setModule(module);
         setPanel(createPanel(asset::plugin(pluginInstance, "res/Rift.svg")));
@@ -615,6 +642,10 @@ struct RiftWidget : ModuleWidget {
 
     void appendContextMenu(Menu* menu) override {
         Rift* module = getModule<Rift>();
+        menu->addChild(new MenuSeparator);
+        menu->addChild(createIndexPtrSubmenuItem("Panel theme",
+            std::vector<std::string>(kThemeNames, kThemeNames + kThemeCount), &module->theme));
+
         menu->addChild(new MenuSeparator);
         menu->addChild(createMenuLabel("Bends"));
         menu->addChild(createMenuItem("Reset all bends to stock Plateau", "", [=]() { module->resetBends(); }));

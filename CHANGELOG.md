@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.8
+
+- Rift: **panel themes**. Right-click > *Panel theme* chooses between *JingleEngle (default)* and *jaynothin practical theme*, Jay's design: the same canyon photo with darkened, see-through panels behind each group of controls for easier reading. The choice is saved with each module in the patch; new Rifts start on the default.
+
 ## 2.7.7
 
 - Fractolian's module ID is now `Fractolian` (it was `FractalXY`, from its early days), and its panel file is `res/Fractolian.svg`. The plugin's IDs are now simply `JingleEngle/Fractolian` and `JingleEngle/Rift`.

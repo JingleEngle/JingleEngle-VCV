@@ -36,5 +36,6 @@ nm -gjU "$plugin" | grep -x '_init'
 cmp plugin.json "$tmp/check/$slug/plugin.json"
 cmp res/Fractolian.svg "$tmp/check/$slug/res/Fractolian.svg"
 cmp res/Rift.svg "$tmp/check/$slug/res/Rift.svg"
+cmp res/Rift-jaynothin.svg "$tmp/check/$slug/res/Rift-jaynothin.svg"
 cp "$package" "JingleEngle-$version-mac-$arch.vcvplugin"
 echo "Built $PWD/JingleEngle-$version-mac-$arch.vcvplugin"

@@ -365,6 +365,8 @@ Because it has no lookahead, it adds no delay, and below its threshold it does n
 
 Right-click on an empty part of the panel and, below Rack's usual entries, you will find:
 
+**Panel theme.** *JingleEngle (default)* or *jaynothin practical theme*, a design by Jay that darkens the panel behind each group of controls so the labels and knobs stand out more clearly against the photograph. The choice is remembered with each Rift in the patch.
+
 **Bends.**
 - *Reset all bends to stock Plateau*: the same as the STOCK button.
 - *Randomize bends only (within safe limits)*: the same as the RANDOM button.
