@@ -7,7 +7,9 @@ name: Make JingleEngle release
 # the current commit and their notes link the commit that built them). Notes
 # come from that version's CHANGELOG section, and only the newest version is
 # marked Latest. Existing releases are never
-# touched, so running this again is always safe.
+# touched except for their title, so running this again is always safe.
+# Releases are titled "JingleEngle-VCV <version>" (the repository's name); the
+# plugin itself, and the folder Rack installs it into, stay "JingleEngle".
 on:
   workflow_dispatch:
 permissions:
@@ -30,9 +32,15 @@ jobs:
           [ -n "$versions" ] || { echo "No builds found: run Publish JingleEngle downloads first"; exit 1; }
           newest=$(echo "$versions" | tail -n1)
           made=0
+          title() { echo "JingleEngle-VCV $1"; }
           for version in $versions; do
-            if gh release view "v$version" >/dev/null 2>&1; then
-              echo "v$version: already released"
+            if current=$(gh release view "v$version" --json name -q .name 2>/dev/null); then
+              if [ "$current" != "$(title "$version")" ]; then
+                gh release edit "v$version" --title "$(title "$version")"
+                echo "v$version: already released, retitled"
+              else
+                echo "v$version: already released"
+              fi
               continue
             fi
             files=(builds/JingleEngle-$version-win-x64.vcvplugin builds/JingleEngle-$version-mac-arm64.vcvplugin builds/JingleEngle-$version-mac-x64.vcvplugin)
@@ -60,10 +68,10 @@ jobs:
           PY
             if [ "$version" = "$newest" ]; then latest=--latest; else latest=--latest=false; fi
             commit=$built
-            if ! gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest 2>err.txt; then
+            if ! gh release create "v$version" "${files[@]}" --target "$commit" --title "$(title "$version")" --notes-file notes.md $latest 2>err.txt; then
               cat err.txt
               commit=$GITHUB_SHA
-              gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest
+              gh release create "v$version" "${files[@]}" --target "$commit" --title "$(title "$version")" --notes-file notes.md $latest
             fi
             echo "v$version: released, tag at ${commit:0:7}, built from ${built:0:7}"
             made=$((made + 1))
