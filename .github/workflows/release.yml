@@ -2,8 +2,11 @@ name: Make JingleEngle release
 # Makes a GitHub release for every version in builds/ that doesn't have one
 # yet, oldest first, using the packages "Publish JingleEngle downloads" put
 # there. Run that workflow first. Each release is tagged at the commit that
-# published its builds, its notes come from that version's CHANGELOG section,
-# and only the newest version is marked Latest. Existing releases are never
+# published its builds where GitHub allows it (the workflow token can't tag an
+# older commit whose workflow files differ, so catch-up releases are tagged at
+# the current commit and their notes link the commit that built them). Notes
+# come from that version's CHANGELOG section, and only the newest version is
+# marked Latest. Existing releases are never
 # touched, so running this again is always safe.
 on:
   workflow_dispatch:
@@ -36,11 +39,11 @@ jobs:
             missing=0
             for f in "${files[@]}"; do [ -f "$f" ] || { echo "v$version: missing $f, skipped"; missing=1; }; done
             [ "$missing" = 0 ] || continue
-            commit=$(git log --format=%H --grep="^Publish JingleEngle $version downloads\$" -n1)
-            [ -n "$commit" ] || commit=$GITHUB_SHA
-            python3 - "$version" > notes.md <<'PY'
+            built=$(git log --format=%H --grep="^Publish JingleEngle $version downloads\$" -n1)
+            [ -n "$built" ] || built=$GITHUB_SHA
+            python3 - "$version" "$built" "$GITHUB_SHA" "$GITHUB_REPOSITORY" > notes.md <<'PY'
           import re, sys
-          v = sys.argv[1]
+          v, built, head, repo = sys.argv[1:5]
           log = open('CHANGELOG.md').read()
           m = re.search(r'^## ' + re.escape(v) + r'\n(.*?)(?=^## |\Z)', log, re.S | re.M)
           body = m.group(1).strip() if m else ''
@@ -51,10 +54,18 @@ jobs:
           print('- Windows: `win-x64`')
           print('- Mac with Apple Silicon (M1 or newer): `mac-arm64`')
           print('- Mac with an Intel processor: `mac-x64`')
+          if built != head:
+              print()
+              print(f'These packages were built from [{built[:7]}](https://github.com/{repo}/tree/{built}).')
           PY
             if [ "$version" = "$newest" ]; then latest=--latest; else latest=--latest=false; fi
-            gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest
-            echo "v$version: released at ${commit:0:7}"
+            commit=$built
+            if ! gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest 2>err.txt; then
+              cat err.txt
+              commit=$GITHUB_SHA
+              gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest
+            fi
+            echo "v$version: released, tag at ${commit:0:7}, built from ${built:0:7}"
             made=$((made + 1))
           done
           echo "$made new release(s)."
