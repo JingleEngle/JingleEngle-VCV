@@ -1,6 +1,6 @@
 # JingleEngle for VCV Rack 2
 
-Modules by JingleEngle (JingleEngle). Everything installs as one plugin, so all the modules sit together under **JingleEngle** in Rack's module browser.
+Modules by JingleEngle. Everything installs as one plugin, so all the modules sit together under **JingleEngle** in Rack's module browser.
 
 | Module | Size | What it is | Guide |
 |---|---|---|---|
