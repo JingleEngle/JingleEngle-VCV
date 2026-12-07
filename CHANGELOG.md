@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.9
+
+- Jay updated Rift’s *jaynothin practical theme*. The copper divider is wider, its diamond markers have been realigned, and two control-group outlines have been adjusted.
+
 ## 2.7.8
 
 - Rift: **panel themes**. Right-click > *Panel theme* chooses between *JingleEngle (default)* and *jaynothin practical theme*, Jay's design: the same canyon photo with darkened, see-through panels behind each group of controls for easier reading. The choice is saved with each module in the patch; new Rifts start on the default.
