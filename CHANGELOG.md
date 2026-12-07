@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.5
+
+- Fixed: Rack crashed, on loading a patch or when browsing modules, if Rift's or Fractolian's background photo was missing, unreadable or not a valid image (for instance while making a skin). The background loader added in 2.7.3/2.7.4 let a file error escape. Now the module draws without the photo and notes it once in Rack's log.
+- If a module's panel SVG is missing, the module keeps its proper width instead of collapsing to nothing.
+- Skins: the background can be replaced with any JPG or PNG of the panel's shape (see the notes in `docs/rift-notes.md`).
+
 ## 2.7.4
 
 - Fractolian: the same background fix as Rift's in 2.7.3. The fractal photo is now 720 × 760 (2× the panel's 100 % size, was about 4×) and is loaded with mipmaps: smooth at normal zoom, sharp up to 200 % and on HiDPI screens, about 3 MB of video memory instead of about 9 MB. The plugin download is about 1.3 MB smaller.

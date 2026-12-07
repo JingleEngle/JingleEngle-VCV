@@ -710,6 +710,7 @@ struct FractalXYWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
     explicit FractalXYWidget(F* m) {
         setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/FractalXY.svg")));
+        if(box.size.x<=0.f)box.size=Vec(RACK_GRID_WIDTH*24,RACK_GRID_HEIGHT);   // SVG missing: keep the module its proper width
         auto* background=new jingleengle::PanelImage;background->box.size=box.size;
         background->path=asset::plugin(pluginInstance,"res/fractal.jpg");addChildBottom(background);   // 720 x 760 photo, mipmapped
         auto* face=new Face;face->module=m;face->box.size=box.size;addChild(face);

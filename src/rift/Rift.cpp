@@ -535,6 +535,8 @@ struct RiftWidget : ModuleWidget {
     RiftWidget(Rift* module) {
         setModule(module);
         setPanel(createPanel(asset::plugin(pluginInstance, "res/Rift.svg")));
+        // If the SVG is missing (Rack logs it and loads nothing), keep the module its proper width.
+        if (box.size.x <= 0.f) box.size = Vec(RACK_GRID_WIDTH * 41, RACK_GRID_HEIGHT);
         {
             jingleengle::PanelImage* bg = new jingleengle::PanelImage;   // 1230 x 760 photo, mipmapped
             bg->box.size = box.size;
