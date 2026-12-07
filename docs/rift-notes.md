@@ -77,7 +77,7 @@ If you change a range or the DSP, re-run `impact.py` and regenerate `RiftRank.hp
 
 ## Background
 
-`res/Rift-background.jpg` (1230 × 760, i.e. 2× the 615 × 380 px panel at 100 % zoom) is drawn under the SVG by a small widget in `Rift.cpp`, because Rack's SVG renderer ignores embedded images. The widget loads it itself with mipmaps (Rack's own image loader makes none, which makes a large photo look grainy when drawn small), once per graphics context, shared by every Rift: about 5 MB of video memory in total. 2× keeps it sharp at 200 % zoom and on HiDPI screens.
+`res/Rift-background.jpg` (1230 × 760, i.e. 2× the 615 × 380 px panel at 100 % zoom) is drawn under the SVG by `src/PanelImage.hpp` (shared with Fractolian), because Rack's SVG renderer ignores embedded images. The widget loads it itself with mipmaps (Rack's own image loader makes none, which makes a large photo look grainy when drawn small), once per graphics context, shared by every Rift: about 5 MB of video memory in total. 2× keeps it sharp at 200 % zoom and on HiDPI screens.
 
 To change it, replace the file with a JPG or PNG of the same 615 : 380 shape, ideally 1230 × 760. Larger only costs memory (4× is about 20 MB with mipmaps); smaller goes soft when zoomed in. The full-size original is kept, unshipped, at `tools/rift/background-source-2460x1520.jpg`.
 

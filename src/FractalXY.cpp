@@ -1,6 +1,7 @@
 #include "FractalModule.hpp"
 #ifndef FRACTAL_HEADLESS_TEST
 #include "PatchMigration.hpp"
+#include "PanelImage.hpp"
 #include <osdialog.h>
 #include <fstream>
 #include <functional>
@@ -678,17 +679,6 @@ struct FacePainter : widget::Widget {
     Face* owner=nullptr;
     void draw(const DrawArgs& a) override {owner->drawLabels(a);}
 };
-// The fractal picture behind the whole panel (res/fractal.jpg), under the SVG art.
-struct FractalBackground : widget::Widget {
-    void draw(const DrawArgs& a) override {
-        auto image=APP->window->loadImage(asset::plugin(pluginInstance,"res/fractal.jpg"));
-        if(!image)return;
-        auto* vg=a.vg;
-        nvgBeginPath(vg);nvgRect(vg,0,0,box.size.x,box.size.y);
-        nvgFillPaint(vg,nvgImagePattern(vg,0,0,box.size.x,box.size.y,0,image->handle,1.f));nvgFill(vg);
-    }
-};
-
 // Quality against CPU. These are saved with the patch, not with tones.
 void addEngineOptions(Menu* menu,F* m) {
     const bool full=m->engineOversampling.load()>=fractal::live::OVERSAMPLE&&!m->engineGlide.load();
@@ -720,7 +710,8 @@ struct FractalXYWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
     explicit FractalXYWidget(F* m) {
         setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/FractalXY.svg")));
-        auto* background=new FractalBackground;background->box.size=box.size;addChildBottom(background);
+        auto* background=new jingleengle::PanelImage;background->box.size=box.size;
+        background->path=asset::plugin(pluginInstance,"res/fractal.jpg");addChildBottom(background);   // 720 x 760 photo, mipmapped
         auto* face=new Face;face->module=m;face->box.size=box.size;addChild(face);
         auto* painter=new FacePainter;painter->owner=face;painter->box.size=box.size;face->addChild(painter);
         using namespace fractal::panel;

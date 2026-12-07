@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.4
+
+- Fractolian: the same background fix as Rift's in 2.7.3. The fractal photo is now 720 × 760 (2× the panel's 100 % size, was about 4×) and is loaded with mipmaps: smooth at normal zoom, sharp up to 200 % and on HiDPI screens, about 3 MB of video memory instead of about 9 MB. The plugin download is about 1.3 MB smaller.
+- Both modules now share one background loader (`src/PanelImage.hpp`).
+
 ## 2.7.3
 
 - Rift: the background photo is now 1230 × 760 (2× the panel's 100 % size, was 4×) and is loaded with mipmaps, so it looks smooth instead of grainy at normal zoom and stays sharp up to 200 % and on HiDPI screens. Video memory for the background drops from about 15 MB to about 5 MB (shared by all Rifts). The plugin download is about 0.5 MB smaller.
