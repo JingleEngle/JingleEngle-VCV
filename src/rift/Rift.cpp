@@ -8,8 +8,8 @@
 // Plateau and the Valley DSP are by Dale Johnson / Valley Audio Soft,
 // GPL-3.0-or-later. Rift is distributed under the same licence.
 
-#include <map>
 #include "../plugin.hpp"
+#include "../PanelImage.hpp"
 #include "../PatchMigration.hpp"
 #include "dsp/RiftDSP.hpp"
 #include "dsp/RiftLimiter.hpp"
@@ -531,55 +531,12 @@ static Vec bendJack(int r)  { Vec p = bendPos(r); return Vec(p.x + 3.9f, p.y + 1
 
 // Photo background drawn underneath the SVG panel (Rack's SVG renderer can't
 // show embedded raster images). The SVG keeps the frame, labels and ornaments.
-// The JPG is 2x the panel's 100 % size (1230 x 760 px for 615 x 380), so it
-// stays sharp at 200 % zoom and on HiDPI screens. Rack's own image loader
-// makes no mipmaps, which turns a big photo grainy when it is drawn small;
-// so the texture is created here with mipmaps (smooth at every zoom), once
-// per NanoVG context and shared by every Rift. Decoded size about 3.7 MB
-// plus 1.2 MB of mipmaps, for all instances together.
-struct PanelBackground : widget::Widget {
-    std::string path;
-    static std::map<NVGcontext*, int>& handles() {
-        static std::map<NVGcontext*, int> h;
-        return h;
-    }
-    int handleFor(NVGcontext* vg) {
-        auto& h = handles();
-        auto it = h.find(vg);
-        if (it != h.end()) return it->second;
-        int handle = -1;
-        std::vector<uint8_t> data = system::readFile(path);
-        if (!data.empty())
-            handle = nvgCreateImageMem(vg, NVG_IMAGE_GENERATE_MIPMAPS, data.data(), (int)data.size());
-        h[vg] = handle;   // remember failures too, so a missing file isn't re-read every frame
-        return handle;
-    }
-    void draw(const DrawArgs& args) override {
-        const int handle = handleFor(args.vg);
-        if (handle <= 0) return;
-        NVGpaint paint = nvgImagePattern(args.vg, 0.f, 0.f, box.size.x, box.size.y, 0.f, handle, 1.f);
-        nvgBeginPath(args.vg);
-        nvgRect(args.vg, 0.f, 0.f, box.size.x, box.size.y);
-        nvgFillPaint(args.vg, paint);
-        nvgFill(args.vg);
-    }
-    void onContextDestroy(const ContextDestroyEvent& e) override {
-        auto& h = handles();
-        auto it = h.find(e.vg);
-        if (it != h.end()) {
-            if (it->second > 0) nvgDeleteImage(e.vg, it->second);
-            h.erase(it);
-        }
-        Widget::onContextDestroy(e);
-    }
-};
-
 struct RiftWidget : ModuleWidget {
     RiftWidget(Rift* module) {
         setModule(module);
         setPanel(createPanel(asset::plugin(pluginInstance, "res/Rift.svg")));
         {
-            PanelBackground* bg = new PanelBackground;
+            jingleengle::PanelImage* bg = new jingleengle::PanelImage;   // 1230 x 760 photo, mipmapped
             bg->box.size = box.size;
             bg->path = asset::plugin(pluginInstance, "res/Rift-background.jpg");
             addChildBottom(bg);
