@@ -1,7 +1,10 @@
 name: Make JingleEngle release
-# Makes a GitHub release for the version in plugin.json, using the packages
-# already published in builds/ by "Publish JingleEngle downloads".
-# Run that workflow first. Notes come from that version's CHANGELOG section.
+# Makes a GitHub release for every version in builds/ that doesn't have one
+# yet, oldest first, using the packages "Publish JingleEngle downloads" put
+# there. Run that workflow first. Each release is tagged at the commit that
+# published its builds, its notes come from that version's CHANGELOG section,
+# and only the newest version is marked Latest. Existing releases are never
+# touched, so running this again is always safe.
 on:
   workflow_dispatch:
 permissions:
@@ -9,19 +12,33 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Create the release
+        with:
+          fetch-depth: 0   # full history, to find each version's publish commit
+      - name: Create the missing releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version=$(python3 -c "import json; print(json.load(open('plugin.json'))['version'])")
-          files=(builds/JingleEngle-$version-win-x64.vcvplugin builds/JingleEngle-$version-mac-arm64.vcvplugin builds/JingleEngle-$version-mac-x64.vcvplugin)
-          for f in "${files[@]}"; do [ -f "$f" ] || { echo "Missing $f: run Publish JingleEngle downloads first"; exit 1; }; done
-          if gh release view "v$version" >/dev/null 2>&1; then echo "Release v$version already exists"; exit 1; fi
-          python3 - "$version" > notes.md <<'PY'
+          versions=$(ls builds/JingleEngle-*-win-x64.vcvplugin 2>/dev/null \
+            | sed -E 's#builds/JingleEngle-(.*)-win-x64\.vcvplugin#\1#' | sort -V)
+          [ -n "$versions" ] || { echo "No builds found: run Publish JingleEngle downloads first"; exit 1; }
+          newest=$(echo "$versions" | tail -n1)
+          made=0
+          for version in $versions; do
+            if gh release view "v$version" >/dev/null 2>&1; then
+              echo "v$version: already released"
+              continue
+            fi
+            files=(builds/JingleEngle-$version-win-x64.vcvplugin builds/JingleEngle-$version-mac-arm64.vcvplugin builds/JingleEngle-$version-mac-x64.vcvplugin)
+            missing=0
+            for f in "${files[@]}"; do [ -f "$f" ] || { echo "v$version: missing $f, skipped"; missing=1; }; done
+            [ "$missing" = 0 ] || continue
+            commit=$(git log --format=%H --grep="^Publish JingleEngle $version downloads\$" -n1)
+            [ -n "$commit" ] || commit=$GITHUB_SHA
+            python3 - "$version" > notes.md <<'PY'
           import re, sys
           v = sys.argv[1]
           log = open('CHANGELOG.md').read()
@@ -35,4 +52,9 @@ jobs:
           print('- Mac with Apple Silicon (M1 or newer): `mac-arm64`')
           print('- Mac with an Intel processor: `mac-x64`')
           PY
-          gh release create "v$version" "${files[@]}" --target "$GITHUB_SHA" --title "JingleEngle $version" --notes-file notes.md --latest
+            if [ "$version" = "$newest" ]; then latest=--latest; else latest=--latest=false; fi
+            gh release create "v$version" "${files[@]}" --target "$commit" --title "JingleEngle $version" --notes-file notes.md $latest
+            echo "v$version: released at ${commit:0:7}"
+            made=$((made + 1))
+          done
+          echo "$made new release(s)."
