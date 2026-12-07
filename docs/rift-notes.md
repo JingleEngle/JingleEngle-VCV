@@ -79,7 +79,7 @@ If you change a range or the DSP, re-run `impact.py` and regenerate `RiftRank.hp
 
 `res/Rift-background.jpg` (1230 × 760, i.e. 2× the 615 × 380 px panel at 100 % zoom) is drawn under the SVG by `src/PanelImage.hpp` (shared with Fractolian), because Rack's SVG renderer ignores embedded images. The widget loads it itself with mipmaps (Rack's own image loader makes none, which makes a large photo look grainy when drawn small), once per graphics context, shared by every Rift: about 5 MB of video memory in total. 2× keeps it sharp at 200 % zoom and on HiDPI screens.
 
-To change it, replace the file with a JPG or PNG of the same 615 : 380 shape, ideally 1230 × 760. Larger only costs memory (4× is about 20 MB with mipmaps); smaller goes soft when zoomed in. The full-size original is kept, unshipped, at `tools/rift/background-source-2460x1520.jpg`.
+To change it (to make a skin, say), replace the file with a JPG or PNG of the same 615 : 380 shape, ideally 1230 × 760, keeping the name `Rift-background.jpg` (a PNG works under that name too). Restart Rack to see the change. If the file is deleted or can't be read, Rift simply draws without it and notes this once in Rack's log. Fractolian's `res/fractal.jpg` works the same way, at 720 × 760. Larger only costs memory (4× is about 20 MB with mipmaps); smaller goes soft when zoomed in. The full-size original is kept, unshipped, at `tools/rift/background-source-2460x1520.jpg`.
 
 Avoid vector-traced (SVG) backgrounds: a photo traced into tens of thousands of shapes takes seconds to parse and redraw, and Rack redraws the panel SVG on every zoom change. `THEME=light` or `THEME=dark` with `tools/rift/make_panel.py` gives a solid panel instead.
 
