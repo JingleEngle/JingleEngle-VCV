@@ -2,6 +2,10 @@
 
 ## 2.7.9
 
+- The plugin's author is now listed as JingleEngle.
+
+## 2.7.9
+
 - Jay updated Rift’s *jaynothin practical theme*. The copper divider is wider, its diamond markers have been realigned, and two control-group outlines have been adjusted.
 
 ## 2.7.8
