@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.6
+
+- Panels are now organised in named Inkscape layers, following the structure Jay laid out for Rift: *Frame & Dividers*, *Module Boxes & Brackets*, *Color Bars & Accents*, *Knob Ticks & Lines* and *Text Labels* (Rift); *Frame & Dividers*, *Header Wings*, *Seed Stripes*, *Control Brackets, Ticks & Dividers* and *Output Plate* (Fractolian). Skinners can hide, lock or recolour one part at a time.
+- Each panel has a locked bottom layer that *links* (not embeds) the background photo, so Inkscape shows the photo while you edit. Rack skips images and still draws the JPG itself, so the SVGs stay small (about 280 KB and 37 KB).
+- The panels look exactly as before: same shapes, same order as Rack reads them.
+
 ## 2.7.5
 
 - Fixed: Rack crashed, on loading a patch or when browsing modules, if Rift's or Fractolian's background photo was missing, unreadable or not a valid image (for instance while making a skin). The background loader added in 2.7.3/2.7.4 let a file error escape. Now the module draws without the photo and notes it once in Rack's log.
