@@ -60,4 +60,6 @@ Licensed under the GNU General Public License, version 3 or any later version (`
 
 Rift is a fork of Plateau from [ValleyRackFree](https://github.com/ValleyAudio/ValleyRackFree) (GPL-3.0), © Dale Johnson / Valley Audio Soft, after Jon Dattorro's *Effect Design Part 1* (J. Audio Eng. Soc., 1997). It uses its own panel and none of Valley's artwork.
 
+Rift's *jaynothin practical theme* is by Jay.
+
 Panel lettering uses **Audiowide** by Astigmatic, under the SIL Open Font License 1.1 (`res/fonts/Audiowide-OFL.txt`).

@@ -40,6 +40,7 @@ jobs:
           cmp plugin.json ".check/$slug/plugin.json"
           cmp res/Fractolian.svg ".check/$slug/res/Fractolian.svg"
           cmp res/Rift.svg ".check/$slug/res/Rift.svg"
+          cmp res/Rift-jaynothin.svg ".check/$slug/res/Rift-jaynothin.svg"
           cmp res/Rift-background.jpg ".check/$slug/res/Rift-background.jpg"
           target="dist/JingleEngle-$version-win-x64.vcvplugin"
           [ "$package" = "$target" ] || mv "$package" "$target"
