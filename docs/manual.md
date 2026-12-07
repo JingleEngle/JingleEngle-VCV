@@ -404,13 +404,13 @@ Fractolian does a good deal of arithmetic on every sample, and a patch with many
 
 **I opened an old patch and it sounds different from a new module.** New modules start with lighter engine settings (oversampling Off, 7 fps preview). Saved patches keep whatever settings they were saved with, so an old patch may be on 2x oversampling. Both are correct; check **Engine quality** in the menu.
 
-<a id="opening-patches-made-before-265"></a>**I opened an older patch and Fractolian is missing.** Rack warns about a missing module called *Fractolian/FractalXY* or *JingleEngleFractal/FractalXY*, and where Fractolian sat there is a gap. Do not save over the patch. Here is why it happens, and the cure.
+<a id="opening-patches-made-before-265"></a>**I opened an older patch and Fractolian is missing.** Rack warns about a missing module called *Fractolian/FractalXY*, *JingleEngleFractal/FractalXY* or *JingleEngle/FractalXY*, and where Fractolian sat there is a gap. Do not save over the patch. Here is why it happens, and the cure.
 
 Every Rack plugin carries a hidden identity card, a short ID that patches use to find it again. Until version 2.6.5, Fractolian's card bore its early working name, *JingleEngleFractal*; from 2.6.5 it read *Fractolian*. In 2.7.0 Fractolian moved in with its sibling, the Rift reverb, and the two now share one plugin called *JingleEngle*, so both sit together under JingleEngle in the module browser. Rack, a scrupulous but literal-minded clerk, treats each new name as a new plugin. The cure takes a minute:
 
 1. Add any Fractolian (or Rift) to a patch (a new, empty patch will do) and right-click it.
 2. Choose **Patches from older versions > Fix a patch made with the separate Fractolian or Rift plugins…** and pick the old patch.
-3. A fixed copy is written beside it, ending in *(JingleEngle)*, and you are told where. Your original file is not touched. Both name changes are fixed at once, and any Rift modules in the patch are fixed too.
+3. A fixed copy is written beside it, ending in *(JingleEngle)*, and you are told where. Your original file is not touched. Every old name is fixed at once (including Fractolian's old module ID, *FractalXY*, which it kept until 2.7.7), and any Rift modules in the patch are fixed too.
 4. Open the copy with **File > Open**. Every Fractolian comes back exactly as it was: seeds, formulas, presets and all.
 
 Your own Rack presets for Fractolian are carried across by themselves the first time 2.7.0 starts. When you install 2.7.0, delete any old *Fractolian* or *JingleEngleFractal* folder from Rack's plugins folder, as the installation steps say; otherwise Rack loads both and you will see two Fractolians in the browser.

@@ -1,7 +1,7 @@
 {
   "slug": "JingleEngle",
   "name": "JingleEngle",
-  "version": "2.7.6",
+  "version": "2.7.7",
   "license": "GPL-3.0-or-later",
   "brand": "JingleEngle",
   "author": "JingleEngle",
@@ -14,7 +14,7 @@
   "changelogUrl": "https://github.com/JingleEngle/JingleEngle-VCV/blob/main/CHANGELOG.md",
   "modules": [
     {
-      "slug": "FractalXY",
+      "slug": "Fractolian",
       "name": "Fractolian",
       "description": "Four-seed fractal oscillator with fourteen formulas, adaptive Position, three scan modes, XY morphing, polyphonic CV and 16 tone memories.",
       "tags": [

@@ -38,7 +38,7 @@ jobs:
           zstd -dc "$package" | tar -xf - -C .check
           test -s ".check/$slug/plugin.dll"
           cmp plugin.json ".check/$slug/plugin.json"
-          cmp res/FractalXY.svg ".check/$slug/res/FractalXY.svg"
+          cmp res/Fractolian.svg ".check/$slug/res/Fractolian.svg"
           cmp res/Rift.svg ".check/$slug/res/Rift.svg"
           cmp res/Rift-background.jpg ".check/$slug/res/Rift-background.jpg"
           target="dist/JingleEngle-$version-win-x64.vcvplugin"

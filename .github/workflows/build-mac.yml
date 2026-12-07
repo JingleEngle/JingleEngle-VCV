@@ -55,7 +55,7 @@ jobs:
           otool -L "$plugin" | grep -F '/tmp/Rack2/libRack.dylib'
           nm -gjU "$plugin" | grep -x '_init'
           cmp plugin.json "$RUNNER_TEMP/check/$slug/plugin.json"
-          cmp res/FractalXY.svg "$RUNNER_TEMP/check/$slug/res/FractalXY.svg"
+          cmp res/Fractolian.svg "$RUNNER_TEMP/check/$slug/res/Fractolian.svg"
           cmp res/Rift.svg "$RUNNER_TEMP/check/$slug/res/Rift.svg"
           cmp res/Rift-background.jpg "$RUNNER_TEMP/check/$slug/res/Rift-background.jpg"
           target="dist/JingleEngle-$version-mac-$ARCH.vcvplugin"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.7
+
+- Fractolian's module ID is now `Fractolian` (it was `FractalXY`, from its early days), and its panel file is `res/Fractolian.svg`. The plugin's IDs are now simply `JingleEngle/Fractolian` and `JingleEngle/Rift`.
+- The patch fixer (right-click > Patches from older versions) also converts the old `FractalXY` ID, including patches saved with JingleEngle 2.7.0 to 2.7.6, and the reverse copy writes `Fractolian/FractalXY` for the separate plugin. Rack presets saved under `FractalXY` are carried across on first start.
+
 ## 2.7.6
 
 - Panels are now organised in named Inkscape layers, following the structure Jay laid out for Rift: *Frame & Dividers*, *Module Boxes & Brackets*, *Color Bars & Accents*, *Knob Ticks & Lines* and *Text Labels* (Rift); *Frame & Dividers*, *Header Wings*, *Seed Stripes*, *Control Brackets, Ticks & Dividers* and *Output Plate* (Fractolian). Skinners can hide, lock or recolour one part at a time.
