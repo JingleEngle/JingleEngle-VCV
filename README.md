@@ -12,14 +12,15 @@ Modules by JingleEngle (John Winter Engle). Everything installs as one plugin, s
 ## Downloads
 
 <!-- downloads:start -->
-Latest version: **2.7.6**
+Latest version: **2.7.7**
 
-- [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-win-x64.vcvplugin)
-- [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-mac-arm64.vcvplugin)
-- [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-mac-x64.vcvplugin)
+- [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.7-win-x64.vcvplugin)
+- [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.7-mac-arm64.vcvplugin)
+- [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.7-mac-x64.vcvplugin)
 
 Earlier versions, in case you need to go back:
 
+- 2.7.6: [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-win-x64.vcvplugin), [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-mac-arm64.vcvplugin), [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.6-mac-x64.vcvplugin)
 - 2.7.5: [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.5-win-x64.vcvplugin), [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.5-mac-arm64.vcvplugin), [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.5-mac-x64.vcvplugin)
 - 2.7.4: [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.4-win-x64.vcvplugin), [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.4-mac-arm64.vcvplugin), [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.4-mac-x64.vcvplugin)
 - 2.7.3: [Windows](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.3-win-x64.vcvplugin), [Mac with Apple Silicon (M1 or newer)](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.3-mac-arm64.vcvplugin), [Mac with an Intel processor](https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds/JingleEngle-2.7.3-mac-x64.vcvplugin)
