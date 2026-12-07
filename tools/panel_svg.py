@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Writes res/FractalXY.svg, the static art of the 24 HP panel.
+"""Writes res/Fractolian.svg, the static art of the 24 HP panel.
 
-Usage: python3 tools/panel_svg.py res/FractalXY.svg
+Usage: python3 tools/panel_svg.py res/Fractolian.svg
 
 The art is sorted into named Inkscape layers (frame, header wings, seed
 stripes, control brackets, output plate), with a locked layer that links
@@ -136,7 +136,7 @@ for s in (-1, 1):
          GOLD, .22, '#a67b50')
     line(f'M{x + s * 1.5 * k:.3f} 6.45h{s * 6.2 * k:.3f}l{s * 2.7 * k:.3f} -2.1h{s * 1.9 * k:.3f}l{s * 3 * k:.3f} 2.2h{s * 4.3 * k:.3f}', TEAL, .42)
     dia(x + s * 24.5 * k, 4.3, .7, '#467a79')
-# The title itself is drawn by the plugin in Audiowide (Face in src/FractalXY.cpp).
+# The title itself is drawn by the plugin in Audiowide (Face in src/Fractolian.cpp).
 
 layer('frame')
 rule(8.45)

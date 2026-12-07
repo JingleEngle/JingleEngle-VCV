@@ -7,7 +7,7 @@
 #include <functional>
 
 namespace {
-using F = FractalXY;
+using F = Fractolian;
 float px(float mm) { return mm * SVG_DPI / 25.4f; }
 NVGcolor ink() { return nvgRGB(228,239,244); }
 NVGcolor muted() { return nvgRGB(177,199,211); }
@@ -706,10 +706,10 @@ void addDisplayOptions(Menu* menu,F* m) {
             [m]{m->previewFps.store(F::PREVIEW_LOW_FPS);}));
     }));
 }
-struct FractalXYWidget : ModuleWidget {
+struct FractolianWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
-    explicit FractalXYWidget(F* m) {
-        setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/FractalXY.svg")));
+    explicit FractolianWidget(F* m) {
+        setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/Fractolian.svg")));
         if(box.size.x<=0.f)box.size=Vec(RACK_GRID_WIDTH*24,RACK_GRID_HEIGHT);   // SVG missing: keep the module its proper width
         auto* background=new jingleengle::PanelImage;background->box.size=box.size;
         background->path=asset::plugin(pluginInstance,"res/fractal.jpg");addChildBottom(background);   // 720 x 760 photo, mipmapped
@@ -806,5 +806,5 @@ struct FractalXYWidget : ModuleWidget {
     }
 };
 } // namespace
-Model* modelFractalXY=createModel<FractalXY,FractalXYWidget>("FractalXY");
+Model* modelFractolian=createModel<Fractolian,FractolianWidget>("Fractolian");
 #endif // FRACTAL_HEADLESS_TEST

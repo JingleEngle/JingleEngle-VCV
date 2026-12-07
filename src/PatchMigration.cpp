@@ -2,7 +2,9 @@
 // a patch by plugin ID + module ID. Fractolian's plugin ID has been
 // "JingleEngleFractal" (until 2.6.4), "Fractolian" (2.6.5); Rift's was "Rift".
 // Since 2.7.0 both live in the "JingleEngle" plugin, so older patches show the
-// modules as missing until their plugin IDs are rewritten.
+// modules as missing until their plugin IDs are rewritten. Fractolian's module
+// ID was also "FractalXY" until 2.7.7, when it became "Fractolian", so its
+// module ID is rewritten too.
 #include "plugin.hpp"
 #ifndef FRACTAL_HEADLESS_TEST
 #include "PatchMigration.hpp"
@@ -15,16 +17,21 @@ namespace jingleengle {
 namespace {
 const char* const PLUGIN_ID = "JingleEngle";
 
-// The plugin ID a module had as a separate plugin (the one toOld writes).
-const char* separateId(const std::string& model) {
-    if (model == "FractalXY") return "Fractolian";
-    if (model == "Rift") return "Rift";
-    return nullptr;
+struct Ids { const char* plugin; const char* model; };
+
+// Where a JingleEngle module lived as a separate plugin (what toOld writes).
+bool separateIds(const std::string& model, Ids& out) {
+    if (model == "Fractolian") { out = {"Fractolian", "FractalXY"}; return true; }
+    if (model == "Rift") { out = {"Rift", "Rift"}; return true; }
+    return false;
 }
 
-bool isOldId(const std::string& model, const std::string& id) {
-    if (model == "FractalXY") return id == "Fractolian" || id == "JingleEngleFractal";
-    if (model == "Rift") return id == "Rift";
+// An older spelling of a JingleEngle module (what toNew fixes): the separate
+// plugins, and JingleEngle 2.7.0 to 2.7.6, where Fractolian was "FractalXY".
+bool currentIds(const std::string& id, const std::string& model, Ids& out) {
+    if (model == "FractalXY" && (id == "Fractolian" || id == "JingleEngleFractal" || id == PLUGIN_ID)) {
+        out = {PLUGIN_ID, "Fractolian"}; return true; }
+    if (model == "Rift" && id == "Rift") { out = {PLUGIN_ID, "Rift"}; return true; }
     return false;
 }
 } // namespace
@@ -69,11 +76,11 @@ void convertPatchFile(bool toOld) {
             json_t* model = json_object_get(mod, "model");
             if (!json_is_string(plugin) || !json_is_string(model)) continue;
             const std::string id = json_string_value(plugin), m = json_string_value(model);
-            const char* target = nullptr;
-            if (toOld && id == PLUGIN_ID) target = separateId(m);
-            else if (!toOld && isOldId(m, id)) target = PLUGIN_ID;
-            if (target) {
-                json_object_set_new(mod, "plugin", json_string(target));
+            Ids target;
+            const bool found = toOld ? (id == PLUGIN_ID && separateIds(m, target)) : currentIds(id, m, target);
+            if (found) {
+                json_object_set_new(mod, "plugin", json_string(target.plugin));
+                json_object_set_new(mod, "model", json_string(target.model));
                 ++changed;
             }
         }

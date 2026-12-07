@@ -9,7 +9,7 @@
 #include <mutex>
 #include <sstream>
 
-struct FractalXY;
+struct Fractolian;
 struct ExactQuantity : ParamQuantity {
     std::string getDisplayValueString() override { return string::f("%.5f", getDisplayValue()); }
 };
@@ -36,7 +36,7 @@ struct LevelQuantity : ParamQuantity {
     std::string getDisplayValueString() override { return string::f("%.1f", getDisplayValue()); }
 };
 
-struct FractalXY : Module {
+struct Fractolian : Module {
     // Preserve the prototype's Rack parameter/input IDs. Obsolete all-seed and
     // bank CV IDs remain accepted in old patches but have no panel controls.
     enum Params {
@@ -142,7 +142,7 @@ struct FractalXY : Module {
     } incoming;
     std::atomic<bool> importReady{false};
 
-    FractalXY() : randomizer(random::u32()) {
+    Fractolian() : randomizer(random::u32()) {
         config(NUM_PARAMS,NUM_INPUTS,NUM_OUTPUTS,NUM_LIGHTS);
         configParam<ExactQuantity>(X_PARAM,0,1,.5,"Morph X");
         configParam<ExactQuantity>(Y_PARAM,0,1,.5,"Morph Y (top to bottom)");
@@ -660,16 +660,16 @@ struct FractalXY : Module {
 };
 
 inline std::string SeedQuantity::getDisplayValueString() {
-    auto* m=dynamic_cast<FractalXY*>(module);int i=paramId-FractalXY::SEED_A;
+    auto* m=dynamic_cast<Fractolian*>(module);int i=paramId-Fractolian::SEED_A;
     if(!m||i<0||i>=4)return string::f("%.0f",getValue());
     uint32_t pending=m->pendingSeeds[i].load(std::memory_order_relaxed);
     return std::to_string(pending?pending:m->exactSeeds[i].load(std::memory_order_relaxed));
 }
 inline void SeedQuantity::setDisplayValueString(std::string value) {
-    auto* m=dynamic_cast<FractalXY*>(module);int i=paramId-FractalXY::SEED_A;
+    auto* m=dynamic_cast<Fractolian*>(module);int i=paramId-Fractolian::SEED_A;
     if(!m||i<0||i>=4)return;
     char* end=nullptr;errno=0;unsigned long long n=std::strtoull(value.c_str(),&end,10);
     while(end&&*end==' ')++end;
-    if(errno==0&&end!=value.c_str()&&end&&!*end&&n>=1&&n<=FractalXY::MAX_NEW_SEED)
+    if(errno==0&&end!=value.c_str()&&end&&!*end&&n>=1&&n<=Fractolian::MAX_NEW_SEED)
         m->pendingSeeds[i].store(static_cast<uint32_t>(n),std::memory_order_relaxed);
 }

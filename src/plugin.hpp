@@ -6,5 +6,5 @@
 #endif
 using namespace rack;
 extern Plugin* pluginInstance;
-extern Model* modelFractalXY;
+extern Model* modelFractolian;
 extern Model* modelRift;

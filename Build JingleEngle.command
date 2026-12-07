@@ -34,7 +34,7 @@ codesign --verify --strict "$plugin"
 otool -L "$plugin" | grep -F '/tmp/Rack2/libRack.dylib'
 nm -gjU "$plugin" | grep -x '_init'
 cmp plugin.json "$tmp/check/$slug/plugin.json"
-cmp res/FractalXY.svg "$tmp/check/$slug/res/FractalXY.svg"
+cmp res/Fractolian.svg "$tmp/check/$slug/res/Fractolian.svg"
 cmp res/Rift.svg "$tmp/check/$slug/res/Rift.svg"
 cp "$package" "JingleEngle-$version-mac-$arch.vcvplugin"
 echo "Built $PWD/JingleEngle-$version-mac-$arch.vcvplugin"

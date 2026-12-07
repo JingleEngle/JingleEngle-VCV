@@ -1,5 +1,5 @@
 // Standalone benchmark and output dump for fractal::live::Voice. It drives
-// the voices the way FractalXY::process does and needs no Rack SDK.
+// the voices the way Fractolian::process does and needs no Rack SDK.
 //
 //   g++ -std=c++11 -O3 -march=nehalem -fno-fast-math -ffp-contract=off
 //       -Isrc dev/voice_bench.cpp -o voice_bench      (one command line)

@@ -11,8 +11,10 @@ static void carryOverOldPresets() {
 #ifndef FRACTAL_HEADLESS_TEST
     struct Move { const char* from; const char* to; };
     static const Move moves[] = {
-        {"presets/Fractolian/FractalXY",         "presets/JingleEngle/FractalXY"},
-        {"presets/JingleEngleFractal/FractalXY", "presets/JingleEngle/FractalXY"},
+        // Fractolian's module ID was "FractalXY" until 2.7.7.
+        {"presets/Fractolian/FractalXY",         "presets/JingleEngle/Fractolian"},
+        {"presets/JingleEngleFractal/FractalXY", "presets/JingleEngle/Fractolian"},
+        {"presets/JingleEngle/FractalXY",        "presets/JingleEngle/Fractolian"},
         {"presets/Rift/Rift",                    "presets/JingleEngle/Rift"},
     };
     for (const Move& m : moves) {
@@ -33,6 +35,6 @@ static void carryOverOldPresets() {
 void init(Plugin* p) {
     pluginInstance = p;
     carryOverOldPresets();
-    p->addModel(modelFractalXY);
+    p->addModel(modelFractolian);
     p->addModel(modelRift);
 }
