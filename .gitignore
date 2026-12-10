@@ -30,3 +30,9 @@ test/rift/demos/
 __pycache__/
 test/rift/limiter
 test/rift/librift.so
+
+# Built packages live on GitHub releases, never in Git
+builds/
+dist/
+*.vcvplugin
+test/rift/*.csv.gz

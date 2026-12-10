@@ -2,6 +2,8 @@ import csv,collections,sys
 sys.path.insert(0,'.')
 import gzip, os
 f = 'sweep.csv' if os.path.exists('sweep.csv') else 'sweep.csv.gz'
+if not os.path.exists(f):
+    sys.exit('No sweep data: run ./stress sweep > sweep.csv first (about 6 minutes).')
 rows=list(csv.DictReader(gzip.open(f,'rt') if f.endswith('.gz') else open(f)))
 by=collections.defaultdict(list)
 for r in rows: by[(r['bend'],r['context'])].append(r)

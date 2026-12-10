@@ -1,8 +1,9 @@
 name: Publish JingleEngle downloads
-# Builds the Windows and both Mac packages. When run on main it also saves
-# them in builds/ and rewrites the README download links, so the front page
-# offers the version in plugin.json. Earlier packages stay in builds/.
-# On any other branch it only builds.
+# Builds the Windows and both Mac packages. When run on main it also publishes
+# them as the GitHub release for the version in plugin.json (titled
+# "JingleEngle-VCV <version>", notes from CHANGELOG.md, marked Latest) and
+# points the README download links at the release files. The packages live
+# only on the releases, never in Git. On any other branch it only builds.
 on:
   workflow_dispatch:
 permissions:
@@ -27,24 +28,44 @@ jobs:
         with:
           path: ${{ runner.temp }}/packages
           merge-multiple: true
-      - name: Save the packages in builds/ and update the README links
+      - name: Publish the release and update the README links
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(jq -er .version plugin.json)
           packages="$RUNNER_TEMP/packages"
           test "$(find "$packages" -type f | wc -l)" -eq 3
+          files=()
           for platform in win-x64 mac-arm64 mac-x64; do
-            file="JingleEngle-$version-$platform.vcvplugin"
-            test -s "$packages/$file"
-            if [ -e "builds/$file" ]; then
-              echo "::error::builds/$file already exists. Raise the version in plugin.json first."
-              exit 1
-            fi
-            cp "$packages/$file" builds/
+            file="$packages/JingleEngle-$version-$platform.vcvplugin"
+            test -s "$file"
+            files+=("$file")
           done
-          python3 tools/readme_downloads.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add builds README.md
-          git commit -m "Publish JingleEngle $version downloads"
-          git push origin HEAD:main
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Release v$version already exists. Raise the version in plugin.json first."
+            exit 1
+          fi
+          python3 - "$version" > "$RUNNER_TEMP/notes.md" <<'PY'
+          import re, sys
+          v = sys.argv[1]
+          log = open('CHANGELOG.md').read()
+          m = re.search(r'^## ' + re.escape(v) + r'\n(.*?)(?=^## |\Z)', log, re.S | re.M)
+          print(m.group(1).strip() if m else '')
+          print()
+          print('**Install:** quit Rack, delete any old `JingleEngle`, `Fractolian`, `JingleEngleFractal` or `Rift` folder from your Rack plugins folder, drop the `.vcvplugin` for your computer into it, and start Rack.')
+          print()
+          print('- Windows: `win-x64`')
+          print('- Mac with Apple Silicon (M1 or newer): `mac-arm64`')
+          print('- Mac with an Intel processor: `mac-x64`')
+          PY
+          gh release create "v$version" "${files[@]}" --target "$GITHUB_SHA" \
+            --title "JingleEngle-VCV $version" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          python3 tools/readme_downloads.py $(gh release list --limit 500 --json tagName -q '.[].tagName')
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "README: download links for JingleEngle $version"
+            git push origin HEAD:main
+          fi

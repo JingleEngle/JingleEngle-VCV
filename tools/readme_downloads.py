@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Rewrite the download links in README.md from the packages in builds/.
+"""Rewrite the download links in README.md to point at GitHub release files.
 
-The version in plugin.json is listed as the latest and must have all three
-packages. Every other version found in builds/ is listed as an earlier one.
-Only the lines between the downloads:start and downloads:end markers change.
+Usage: python3 tools/readme_downloads.py VERSION [VERSION ...]
+
+Pass every version that has a release (with or without a leading "v"). The
+version in plugin.json is listed as the latest and must be among them; the
+rest are listed as earlier versions. Only the lines between the
+downloads:start and downloads:end markers change. The packages themselves
+live on the releases, never in Git.
 """
 import json
 import pathlib
-import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = "https://raw.githubusercontent.com/JingleEngle/JingleEngle-VCV/main/builds"
+BASE = "https://github.com/JingleEngle/JingleEngle-VCV/releases/download"
 START = "<!-- downloads:start -->"
 END = "<!-- downloads:end -->"
 PLATFORMS = [
@@ -19,36 +22,30 @@ PLATFORMS = [
     ("mac-arm64", "Mac with Apple Silicon (M1 or newer)"),
     ("mac-x64", "Mac with an Intel processor"),
 ]
-PACKAGE = re.compile(r"^JingleEngle-(\d+(?:\.\d+)*)-(win-x64|mac-arm64|mac-x64)\.vcvplugin$")
 
 
 def link(version, platform, label):
-    return f"[{label}]({BASE}/JingleEngle-{version}-{platform}.vcvplugin)"
+    return f"[{label}]({BASE}/v{version}/JingleEngle-{version}-{platform}.vcvplugin)"
+
+
+def key(version):
+    return tuple(int(n) for n in version.split("."))
 
 
 def main():
+    versions = {v.lstrip("v") for v in sys.argv[1:] if v.lstrip("v")[:1].isdigit()}
     latest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
-    found = {}
-    for path in (ROOT / "builds").iterdir():
-        match = PACKAGE.match(path.name)
-        if match:
-            found.setdefault(match.group(1), set()).add(match.group(2))
-    missing = [p for p, _ in PLATFORMS if p not in found.get(latest, set())]
-    if missing:
-        sys.exit(f"builds/ has no {latest} package for: {', '.join(missing)}")
+    if latest not in versions:
+        sys.exit(f"no release given for {latest}, the version in plugin.json")
 
     lines = [f"Latest version: **{latest}**", ""]
     lines += [f"- {link(latest, p, label)}" for p, label in PLATFORMS]
-    earlier = sorted(
-        (v for v in found if v != latest),
-        key=lambda v: tuple(int(n) for n in v.split(".")),
-        reverse=True,
-    )
+    earlier = sorted((v for v in versions if v != latest), key=key, reverse=True)
     if earlier:
         lines += ["", "Earlier versions, in case you need to go back:", ""]
         for version in earlier:
-            links = [link(version, p, label) for p, label in PLATFORMS if p in found[version]]
-            lines.append(f"- {version}: {', '.join(links)}")
+            lines.append(f"- {version}: " + ", ".join(link(version, p, label) for p, label in PLATFORMS))
+    lines += ["", "All versions, with notes: [Releases](https://github.com/JingleEngle/JingleEngle-VCV/releases)"]
 
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
