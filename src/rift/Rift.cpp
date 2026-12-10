@@ -8,17 +8,17 @@
 // Plateau and the Valley DSP are by Dale Johnson / Valley Audio Soft,
 // GPL-3.0-or-later. Rift is distributed under the same licence.
 
-#include "../plugin.hpp"
-#include "../PanelImage.hpp"
-#include "../PatchMigration.hpp"
+#include "plugin.hpp"
+#include "shared/PanelImage.hpp"
+#include "shared/PatchMigration.hpp"
 #include "dsp/RiftDSP.hpp"
 #include "dsp/RiftLimiter.hpp"
 #include "RiftRank.hpp"
 
 // Panel themes: the SVG art over the same background photo.
 static const int kThemeCount = 2;
-static const char* const kThemeNames[kThemeCount] = {"JingleEngle (default)", "jaynothin practical theme"};
-static const char* const kThemeFiles[kThemeCount] = {"res/Rift.svg", "res/Rift-jaynothin.svg"};
+static const char* const kThemeNames[kThemeCount] = {"JingleEngle (default)", "jaynothin's practical theme"};
+static const char* const kThemeFiles[kThemeCount] = {"res/rift/Rift.svg", "res/rift/Rift-jaynothin.svg"};
 
 using namespace rift;
 
@@ -91,7 +91,7 @@ struct Rift : Module {
     bool limiterOn = true;
     int limiterCeilingIdx = 1;
     // Panel theme, saved with the patch: 0 = JingleEngle (default),
-    // 1 = "jaynothin practical theme" by Jay.
+    // 1 = "jaynothin's practical theme" by Jay.
     int theme = 0;
     static constexpr float kCeilings[3] = {5.f, 8.f, 10.f};
     bool clear = false, cleared = true, fadeOut = false, fadeIn = false;
@@ -537,7 +537,7 @@ static constexpr float kGuardDx = 5.6f;   // GUARD lamp, right of the SLEW title
 static Vec bendAtten(int r) { Vec p = bendPos(r); return Vec(p.x - 4.3f, p.y + 11.f); }
 static Vec bendJack(int r)  { Vec p = bendPos(r); return Vec(p.x + 3.9f, p.y + 11.f); }
 
-// All panel text is outlined into res/Rift.svg by tools/make_panel.py.
+// All panel text is outlined into res/rift/Rift.svg by tools/rift/make_panel.py.
 
 // Photo background drawn underneath the SVG panel (Rack's SVG renderer can't
 // show embedded raster images). The SVG keeps the frame, labels and ornaments.
@@ -561,13 +561,13 @@ struct RiftWidget : ModuleWidget {
 
     RiftWidget(Rift* module) {
         setModule(module);
-        setPanel(createPanel(asset::plugin(pluginInstance, "res/Rift.svg")));
+        setPanel(createPanel(asset::plugin(pluginInstance, "res/rift/Rift.svg")));
         // If the SVG is missing (Rack logs it and loads nothing), keep the module its proper width.
         if (box.size.x <= 0.f) box.size = Vec(RACK_GRID_WIDTH * 41, RACK_GRID_HEIGHT);
         {
             jingleengle::PanelImage* bg = new jingleengle::PanelImage;   // 1230 x 760 photo, mipmapped
             bg->box.size = box.size;
-            bg->path = asset::plugin(pluginInstance, "res/Rift-background.jpg");
+            bg->path = asset::plugin(pluginInstance, "res/rift/Rift-background.jpg");
             addChildBottom(bg);
         }
 

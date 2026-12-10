@@ -4,7 +4,7 @@
 Usage: python3 tools/text_fit_check.py <ShareTechMono-Regular.ttf>
 (the number font comes from Rack's res/fonts; Audiowide is in res/fonts).
 Needs Pillow. Sizes and spaces mirror textSize()/fitText() calls in
-src/Fractolian.cpp; keep them in step when labels or layout change.
+src/fractolian/Fractolian.cpp; keep them in step when labels or layout change.
 """
 import sys
 from PIL import ImageFont

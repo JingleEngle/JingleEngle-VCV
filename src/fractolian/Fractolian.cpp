@@ -1,7 +1,7 @@
 #include "FractalModule.hpp"
 #ifndef FRACTAL_HEADLESS_TEST
-#include "PatchMigration.hpp"
-#include "PanelImage.hpp"
+#include "shared/PatchMigration.hpp"
+#include "shared/PanelImage.hpp"
 #include <osdialog.h>
 #include <fstream>
 #include <functional>
@@ -709,10 +709,10 @@ void addDisplayOptions(Menu* menu,F* m) {
 struct FractolianWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
     explicit FractolianWidget(F* m) {
-        setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/Fractolian.svg")));
+        setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/fractolian/Fractolian.svg")));
         if(box.size.x<=0.f)box.size=Vec(RACK_GRID_WIDTH*24,RACK_GRID_HEIGHT);   // SVG missing: keep the module its proper width
         auto* background=new jingleengle::PanelImage;background->box.size=box.size;
-        background->path=asset::plugin(pluginInstance,"res/fractal.jpg");addChildBottom(background);   // 720 x 760 photo, mipmapped
+        background->path=asset::plugin(pluginInstance,"res/fractolian/fractal.jpg");addChildBottom(background);   // 720 x 760 photo, mipmapped
         auto* face=new Face;face->module=m;face->box.size=box.size;addChild(face);
         auto* painter=new FacePainter;painter->owner=face;painter->box.size=box.size;face->addChild(painter);
         using namespace fractal::panel;

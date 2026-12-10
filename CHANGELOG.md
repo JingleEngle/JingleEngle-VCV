@@ -1,11 +1,15 @@
 # Changelog
 
+## 2.8.0
+
+- Ready for more modules: each module now has its own folder for its code, panel files, guide, tools and tests (`src/fractolian`, `res/rift`, `docs/rift` and so on), with shared code in `src/shared`. New module folders are built automatically. [Adding a module](docs/adding-a-module.md) lists the steps.
+- No change to how Fractolian or Rift sound or look; patches and presets load as before.
+- Rift: the second panel theme is now called *jaynothin's practical theme* in the right-click menu. Patches that use it keep it.
+- The guides moved to `docs/fractolian/manual.md` and `docs/rift/manual.md`; the old links still lead there.
+
 ## 2.7.9
 
 - The plugin's author is now listed as JingleEngle.
-
-## 2.7.9
-
 - Jay updated Rift’s *jaynothin practical theme*. The copper divider is wider, its diamond markers have been realigned, and two control-group outlines have been adjusted.
 
 ## 2.7.8
@@ -27,7 +31,7 @@
 
 - Fixed: Rack crashed, on loading a patch or when browsing modules, if Rift's or Fractolian's background photo was missing, unreadable or not a valid image (for instance while making a skin). The background loader added in 2.7.3/2.7.4 let a file error escape. Now the module draws without the photo and notes it once in Rack's log.
 - If a module's panel SVG is missing, the module keeps its proper width instead of collapsing to nothing.
-- Skins: the background can be replaced with any JPG or PNG of the panel's shape (see the notes in `docs/rift-notes.md`).
+- Skins: the background can be replaced with any JPG or PNG of the panel's shape (see the notes in `docs/rift/notes.md`).
 
 ## 2.7.4
 
@@ -58,4 +62,4 @@ Fractolian and Rift are now one plugin, **JingleEngle**. Both modules appear und
 - Rift: **STOCK** and **RANDOM** now have trigger inputs beside their buttons (rising edge past about 1 V). The buttons light while a trigger is high.
 - One set of builds for Windows, Apple Silicon Mac and Intel Mac.
 
-Fractolian's history up to 2.6.5 is in the [Fractolian repository](https://github.com/JingleEngle/Fractolian); Rift's history up to 2.0.15 is in [docs/rift-changelog-before-merge.md](docs/rift-changelog-before-merge.md).
+Fractolian's history up to 2.6.5 is in the [Fractolian repository](https://github.com/JingleEngle/Fractolian); Rift's history up to 2.0.15 is in [docs/rift/changelog-before-merge.md](docs/rift/changelog-before-merge.md).

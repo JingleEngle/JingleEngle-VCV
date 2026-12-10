@@ -1,4 +1,4 @@
-// Build: sh test/panel/run.sh  (compiles src/PanelImage.hpp against tiny Rack stand-ins)
+// Build: sh test/shared/panel/run.sh  (compiles src/shared/PanelImage.hpp against tiny Rack stand-ins)
 #include "PanelImage.hpp"
 #include <fstream>
 int main() {

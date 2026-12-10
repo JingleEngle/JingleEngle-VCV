@@ -55,10 +55,8 @@ jobs:
           otool -L "$plugin" | grep -F '/tmp/Rack2/libRack.dylib'
           nm -gjU "$plugin" | grep -x '_init'
           cmp plugin.json "$RUNNER_TEMP/check/$slug/plugin.json"
-          cmp res/Fractolian.svg "$RUNNER_TEMP/check/$slug/res/Fractolian.svg"
-          cmp res/Rift.svg "$RUNNER_TEMP/check/$slug/res/Rift.svg"
-          cmp res/Rift-jaynothin.svg "$RUNNER_TEMP/check/$slug/res/Rift-jaynothin.svg"
-          cmp res/Rift-background.jpg "$RUNNER_TEMP/check/$slug/res/Rift-background.jpg"
+          # Every file in res/ (all modules) must be in the package unchanged.
+          find res -type f | while read -r f; do cmp "$f" "$RUNNER_TEMP/check/$slug/$f" || exit 1; done
           target="dist/JingleEngle-$version-mac-$ARCH.vcvplugin"
           [ "$package" = "$target" ] || mv "$package" "$target"
       - uses: actions/upload-artifact@v4

@@ -1,4 +1,4 @@
-"""Generate res/Rift.svg: panel art plus every label as outlined, stroked
+"""Generate res/rift/Rift.svg: panel art plus every label as outlined, stroked
 text (Rack's SVG renderer can't draw <text>, so glyphs become paths).
 
 JingleEngle branding (copper frame, JINGLEENGLE wordmark, HP badge) with
@@ -32,7 +32,7 @@ STEEL = '#b1c7d3'
 TIER = [TEAL, ORANGE, LAV]          # deep, mid, shallow
 # THEME=light: light steel panel like Fractolian's control area, so the dark
 # outline on the white text reads clearly. THEME=dark: navy panel.
-# THEME=photo (default): no panel fill; res/Rift-background.jpg is drawn behind the
+# THEME=photo (default): no panel fill; res/rift/Rift-background.jpg is drawn behind the
 # SVG by the module, and cells have no fill so the photo shows
 # through untouched (the panel is the transparent layout).
 THEME = os.environ.get('THEME', 'photo')
@@ -348,9 +348,9 @@ def build(root=ROOT):
     body = (bg
             + frame() + header() + plateau_section() + bend_section(order, labels))
     svg = layered_svg(body, background='Rift-background.jpg' if not PANEL else None)
-    open(f'{root}/res/Rift.svg', 'w').write(svg)
+    open(f'{root}/res/rift/Rift.svg', 'w').write(svg)
     return order, labels
 
 if __name__ == '__main__':
     build()
-    print('wrote res/Rift.svg')
+    print('wrote res/rift/Rift.svg')

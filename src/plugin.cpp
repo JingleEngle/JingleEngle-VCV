@@ -35,6 +35,7 @@ static void carryOverOldPresets() {
 void init(Plugin* p) {
     pluginInstance = p;
     carryOverOldPresets();
+    // Every JingleEngle module, in the order Rack's browser lists them.
     p->addModel(modelFractolian);
     p->addModel(modelRift);
 }
