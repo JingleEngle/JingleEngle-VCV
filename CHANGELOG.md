@@ -4,6 +4,7 @@
 
 - Ready for more modules: each module now has its own folder for its code, panel files, guide, tools and tests (`src/fractolian`, `res/rift`, `docs/rift` and so on), with shared code in `src/shared`. New module folders are built automatically. [Adding a module](docs/adding-a-module.md) lists the steps.
 - No change to how Fractolian or Rift sound or look; patches and presets load as before.
+- Rift: the second panel theme is now called *jaynothin's practical theme* in the right-click menu. Patches that use it keep it.
 - The guides moved to `docs/fractolian/manual.md` and `docs/rift/manual.md`; the old links still lead there.
 
 ## 2.7.9

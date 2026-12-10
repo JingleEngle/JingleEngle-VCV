@@ -17,7 +17,7 @@
 
 // Panel themes: the SVG art over the same background photo.
 static const int kThemeCount = 2;
-static const char* const kThemeNames[kThemeCount] = {"JingleEngle (default)", "jaynothin practical theme"};
+static const char* const kThemeNames[kThemeCount] = {"JingleEngle (default)", "jaynothin's practical theme"};
 static const char* const kThemeFiles[kThemeCount] = {"res/rift/Rift.svg", "res/rift/Rift-jaynothin.svg"};
 
 using namespace rift;
@@ -91,7 +91,7 @@ struct Rift : Module {
     bool limiterOn = true;
     int limiterCeilingIdx = 1;
     // Panel theme, saved with the patch: 0 = JingleEngle (default),
-    // 1 = "jaynothin practical theme" by Jay.
+    // 1 = "jaynothin's practical theme" by Jay.
     int theme = 0;
     static constexpr float kCeilings[3] = {5.f, 8.f, 10.f};
     bool clear = false, cleared = true, fadeOut = false, fadeIn = false;
