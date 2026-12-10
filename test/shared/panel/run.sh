@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
-cp ../../src/PanelImage.hpp "$tmp/"
+cp ../../../src/shared/PanelImage.hpp "$tmp/"
 cp rack_stub.hpp "$tmp/plugin.hpp"
 cp panel_image_test.cpp "$tmp/"
 cd "$tmp" && ${CXX:-g++} -std=c++11 -Wall -I. panel_image_test.cpp -o t && ./t

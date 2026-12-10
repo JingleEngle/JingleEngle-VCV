@@ -1,7 +1,7 @@
 {
   "slug": "JingleEngle",
   "name": "JingleEngle",
-  "version": "2.7.9",
+  "version": "2.8.0",
   "license": "GPL-3.0-or-later",
   "brand": "JingleEngle",
   "author": "JingleEngle",
@@ -23,13 +23,13 @@
         "Random",
         "Polyphonic"
       ],
-      "manualUrl": "https://github.com/JingleEngle/JingleEngle-VCV/blob/main/docs/manual.md"
+      "manualUrl": "https://github.com/JingleEngle/JingleEngle-VCV/blob/main/docs/fractolian/manual.md"
     },
     {
       "slug": "Rift",
       "name": "Rift",
       "description": "Circuit-bent Valley Plateau: every hidden constant of the Dattorro plate exposed as a knob with CV, ordered by sonic impact, with tested safe limits.",
-      "manualUrl": "https://github.com/JingleEngle/JingleEngle-VCV/blob/main/docs/rift.md",
+      "manualUrl": "https://github.com/JingleEngle/JingleEngle-VCV/blob/main/docs/rift/manual.md",
       "tags": [
         "Reverb",
         "Effect",

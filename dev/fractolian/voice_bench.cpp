@@ -2,7 +2,7 @@
 // the voices the way Fractolian::process does and needs no Rack SDK.
 //
 //   g++ -std=c++11 -O3 -march=nehalem -fno-fast-math -ffp-contract=off
-//       -Isrc dev/voice_bench.cpp -o voice_bench      (one command line)
+//       -Isrc/fractolian dev/fractolian/voice_bench.cpp -o voice_bench      (one command line)
 //   ./voice_bench            # nanoseconds per voice per sample, by scenario
 //   ./voice_bench out.raw    # also write every output sample (float32)
 //

@@ -34,8 +34,7 @@ codesign --verify --strict "$plugin"
 otool -L "$plugin" | grep -F '/tmp/Rack2/libRack.dylib'
 nm -gjU "$plugin" | grep -x '_init'
 cmp plugin.json "$tmp/check/$slug/plugin.json"
-cmp res/Fractolian.svg "$tmp/check/$slug/res/Fractolian.svg"
-cmp res/Rift.svg "$tmp/check/$slug/res/Rift.svg"
-cmp res/Rift-jaynothin.svg "$tmp/check/$slug/res/Rift-jaynothin.svg"
+# Every file in res/ (all modules) must be in the package unchanged.
+find res -type f | while read -r f; do cmp "$f" "$tmp/check/$slug/$f" || exit 1; done
 cp "$package" "JingleEngle-$version-mac-$arch.vcvplugin"
 echo "Built $PWD/JingleEngle-$version-mac-$arch.vcvplugin"

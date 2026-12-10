@@ -6,7 +6,7 @@ import make_panel as P
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
 out = sys.argv[2] if len(sys.argv) > 2 else 'preview.svg'
 P.build(root)
-panel = open(f'{root}/res/Rift.svg').read()
+panel = open(f'{root}/res/rift/Rift.svg').read()
 els = []
 def knob(x, y, r): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r}" fill="#2a2a2a" stroke="#555" stroke-width="0.3"/><line x1="{x:.2f}" y1="{y:.2f}" x2="{x:.2f}" y2="{y-r*0.8:.2f}" stroke="#ddd" stroke-width="0.5"/>')
 def jack(x, y): els.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.9" fill="#333" stroke="#999" stroke-width="0.4"/><circle cx="{x:.2f}" cy="{y:.2f}" r="1.6" fill="#000"/>')
