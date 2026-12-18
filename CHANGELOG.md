@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.4
+
+- Fractolian: the second panel theme is now called *jaynothin's practical theme* in the right-click menu, the same name as on Rift. *JingleEngle (default)* remains the default. Patches that use the theme keep it.
+
 ## 2.8.3
 
 - Fractolian: **panel themes**. Right-click > *Panel theme* chooses between *JingleEngle (default)* and *Practical theme (after jaynothin's Rift theme)*: the same fractal picture with darkened, see-through boxes behind each group of controls and a wider copper divider, following the theme Jay made for Rift. The choice is saved with each module in the patch; new Fractolians and older patches start on the default. Nothing about the sound or the layout changes.
