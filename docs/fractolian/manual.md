@@ -101,6 +101,7 @@ A few habits apply all over the panel, and are worth learning once:
 - **Hold Shift while dragging** a knob, the pad or the SOURCE window for very fine control.
 - **Hover over anything** and Rack will show a tooltip with its full name and precise value.
 - **Undo** (Ctrl+Z, or Cmd+Z on a Mac) works on the pad, the knobs, seed changes, formula choices and preset selection.
+- **To move the module**, drag it by the title strip at the top. The empty space between the controls is deliberately not a handle, so a near miss on a small knob never shifts the module. When the module is *selected* (Rack tints it red, after a Shift-click or a box dragged around it), the whole panel becomes the handle: drag from anywhere, and the controls rest until you click an empty part of the rack to deselect.
 
 ## The Four Sources: A, B, C and D
 
