@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.3
+
+- Fractolian: **panel themes**. Right-click > *Panel theme* chooses between *JingleEngle (default)* and *Practical theme (after jaynothin's Rift theme)*: the same fractal picture with darkened, see-through boxes behind each group of controls and a wider copper divider, following the theme Jay made for Rift. The choice is saved with each module in the patch; new Fractolians and older patches start on the default. Nothing about the sound or the layout changes.
+
 ## 2.8.2
 
 - Fractolian: fixed, a **selected** module (Rack's red highlight) now behaves like every other Rack module. It can be dragged from anywhere on the panel, and its knobs, pad, buttons and number boxes no longer respond while it is selected. Before, a selected Fractolian could only be dragged by its title strip and a click on a knob still turned it. Reported by jaynothin.

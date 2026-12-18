@@ -131,6 +131,10 @@ struct Fractolian : Module {
     // right-click menu and saved with the patch. Only the widget reads it.
     enum { PREVIEW_FPS=30, PREVIEW_LOW_FPS=7 };
     std::atomic<int> previewFps{PREVIEW_LOW_FPS};
+    // Panel theme, chosen from the right-click menu and saved with the patch:
+    // 0 = JingleEngle (default), 1 = Practical theme (darkened boxes, after Jay's Rift theme).
+    enum { THEME_COUNT=2 };
+    std::atomic<int> theme{0};
     std::array<std::string,16> names;
     std::mutex namesMutex,importMutex; // UI/serialization only
     struct Import {
@@ -547,6 +551,7 @@ struct Fractolian : Module {
     json_t* displayToJson() {
         json_t* display=json_object();
         json_object_set_new(display,"previewFps",json_integer(previewFps.load()));
+        json_object_set_new(display,"theme",json_integer(theme.load()));
         return display;
     }
     void displayFromJson(json_t* display) {
@@ -554,6 +559,8 @@ struct Fractolian : Module {
         auto* fps=json_object_get(display,"previewFps");
         if(json_is_integer(fps))
             previewFps.store(json_integer_value(fps)<PREVIEW_FPS?PREVIEW_LOW_FPS:PREVIEW_FPS);
+        auto* t=json_object_get(display,"theme");
+        if(json_is_integer(t))theme.store(int(std::min<json_int_t>(std::max<json_int_t>(json_integer_value(t),0),THEME_COUNT-1)));
     }
     json_t* dataToJson() override {
         std::lock_guard<std::mutex> lock(importMutex);

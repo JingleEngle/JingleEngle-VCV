@@ -706,8 +706,27 @@ void addDisplayOptions(Menu* menu,F* m) {
             [m]{m->previewFps.store(F::PREVIEW_LOW_FPS);}));
     }));
 }
+// Panel themes: the SVG art over the same background picture. The Practical theme follows
+// the one Jay made for Rift: darkened, see-through boxes behind each group of controls.
+const char* const themeNames[F::THEME_COUNT]={"JingleEngle (default)","Practical theme (after jaynothin's Rift theme)"};
+const char* const themeFiles[F::THEME_COUNT]={"res/fractolian/Fractolian.svg","res/fractolian/Fractolian-practical.svg"};
 struct FractolianWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
+    int shownTheme=0;
+    // Swap the panel art when the module's theme changes (menu or patch load).
+    void step() override {
+        if(auto* m=dynamic_cast<F*>(module)) {
+            const int t=clamp(m->theme.load(),0,int(F::THEME_COUNT)-1);
+            if(t!=shownTheme) {
+                if(auto* panel=dynamic_cast<app::SvgPanel*>(getPanel())) {
+                    std::shared_ptr<window::Svg> svg=window::Svg::load(asset::plugin(pluginInstance,themeFiles[t]));
+                    if(svg)panel->setBackground(svg);   // a missing theme file leaves the current art in place
+                }
+                shownTheme=t;
+            }
+        }
+        ModuleWidget::step();
+    }
     explicit FractolianWidget(F* m) {
         setModule(m);setPanel(createPanel(asset::plugin(pluginInstance,"res/fractolian/Fractolian.svg")));
         if(box.size.x<=0.f)box.size=Vec(RACK_GRID_WIDTH*24,RACK_GRID_HEIGHT);   // SVG missing: keep the module its proper width
@@ -801,6 +820,10 @@ struct FractolianWidget : ModuleWidget {
         }));
         addEngineOptions(menu,m);
         addDisplayOptions(menu,m);
+        menu->addChild(createSubmenuItem("Panel theme",m->theme.load()?"Practical":"Default",[m](Menu* sub){
+            for(int i=0;i<F::THEME_COUNT;++i)sub->addChild(createCheckMenuItem(themeNames[i],"",
+                [m,i]{return m->theme.load()==i;},[m,i]{m->theme.store(i);}));
+        }));
         menu->addChild(createBoolMenuItem("Randomize also picks a formula","",
             [m]{return m->newSeedPicksFormula.load()!=0;},[m](bool on){m->newSeedPicksFormula.store(on?1:0);}));
         menu->addChild(createMenuLabel("Output scope follows channel 1, including CV and filters."));
