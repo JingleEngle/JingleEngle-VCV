@@ -132,7 +132,7 @@ struct Fractolian : Module {
     enum { PREVIEW_FPS=30, PREVIEW_LOW_FPS=7 };
     std::atomic<int> previewFps{PREVIEW_LOW_FPS};
     // Panel theme, chosen from the right-click menu and saved with the patch:
-    // 0 = JingleEngle (default), 1 = Practical theme (darkened boxes, after Jay's Rift theme).
+    // 0 = JingleEngle (default), 1 = "jaynothin's practical theme" (darkened boxes, after Jay's Rift theme).
     enum { THEME_COUNT=2 };
     std::atomic<int> theme{0};
     std::array<std::string,16> names;

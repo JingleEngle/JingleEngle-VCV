@@ -706,9 +706,10 @@ void addDisplayOptions(Menu* menu,F* m) {
             [m]{m->previewFps.store(F::PREVIEW_LOW_FPS);}));
     }));
 }
-// Panel themes: the SVG art over the same background picture. The Practical theme follows
+// Panel themes: the SVG art over the same background picture. The names match Rift's, lowercase
+// "jaynothin" included (Jingle, 2.8.4). The second theme follows
 // the one Jay made for Rift: darkened, see-through boxes behind each group of controls.
-const char* const themeNames[F::THEME_COUNT]={"JingleEngle (default)","Practical theme (after jaynothin's Rift theme)"};
+const char* const themeNames[F::THEME_COUNT]={"JingleEngle (default)","jaynothin's practical theme"};
 const char* const themeFiles[F::THEME_COUNT]={"res/fractolian/Fractolian.svg","res/fractolian/Fractolian-practical.svg"};
 struct FractolianWidget : ModuleWidget {
     ScopePair* scopes=nullptr;
@@ -820,7 +821,7 @@ struct FractolianWidget : ModuleWidget {
         }));
         addEngineOptions(menu,m);
         addDisplayOptions(menu,m);
-        menu->addChild(createSubmenuItem("Panel theme",m->theme.load()?"Practical":"Default",[m](Menu* sub){
+        menu->addChild(createSubmenuItem("Panel theme",m->theme.load()?"jaynothin":"Default",[m](Menu* sub){
             for(int i=0;i<F::THEME_COUNT;++i)sub->addChild(createCheckMenuItem(themeNames[i],"",
                 [m,i]{return m->theme.load()==i;},[m,i]{m->theme.store(i);}));
         }));
