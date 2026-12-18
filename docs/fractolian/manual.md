@@ -368,7 +368,9 @@ Right-click on an empty part of the panel and, below Rack's usual entries, you w
 
 <a id="waveshape-preview"></a>**Waveshape preview: 30 fps or 7 fps.** How many times per second the SOURCE and OUTPUT windows redraw. **30 fps** is smoothest; **7 fps** is lighter on your graphics, and is the default for new modules. This affects only the pictures, never the sound.
 
-Engine quality and waveshape preview are saved with each patch, so a patch made with oversampling on will open with oversampling on.
+<a id="panel-theme"></a>**Panel theme.** *JingleEngle (default)* or *Practical theme (after jaynothin's Rift theme)*. The Practical theme darkens the panel behind each group of controls, in the manner of the theme Jay designed for Rift, so the labels and knobs stand out more clearly against the fractal picture. Nothing moves and nothing sounds different. New Fractolians start on the default.
+
+Engine quality, waveshape preview and panel theme are saved with each patch, so a patch made with oversampling on will open with oversampling on.
 
 <a id="randomize-also-picks-a-formula"></a>**Randomize also picks a formula.** A tick box, **on** by default. When it is on, each randomize button, its trigger jack and Rack's Randomize all choose a new formula (always a different one) along with the new seed. Turn it off if you have settled on your formulas and only want fresh seeds within them. It is saved with the patch.
 
@@ -448,7 +450,7 @@ Going back to the separate plugin, the trick works in reverse: **Make a copy for
 | *n* ch | | | Number of voices playing |
 | OUT | polyphonic, 1 to 16 channels | | The sound |
 
-**Right-click menu:** preset controls · Position motion (Scan / **Bend** / Crossfade) · Output voices (**Automatic** / 1 to 16) · Engine quality (oversampling 2x / **Off**; moving controls **every sample** / glide) · Waveshape preview (30 / **7** fps) · Randomize also picks a formula (**on**) · Patches from older versions (fix a patch from the separate plugins / copy for them). Defaults in bold.
+**Right-click menu:** preset controls · Position motion (Scan / **Bend** / Crossfade) · Output voices (**Automatic** / 1 to 16) · Engine quality (oversampling 2x / **Off**; moving controls **every sample** / glide) · Waveshape preview (30 / **7** fps) · Panel theme (**JingleEngle** / Practical) · Randomize also picks a formula (**on**) · Patches from older versions (fix a patch from the separate plugins / copy for them). Defaults in bold.
 
 ---
 
