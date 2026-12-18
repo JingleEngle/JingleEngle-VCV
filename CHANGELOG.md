@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.2
+
+- Fractolian: fixed, a **selected** module (Rack's red highlight) now behaves like every other Rack module. It can be dragged from anywhere on the panel, and its knobs, pad, buttons and number boxes no longer respond while it is selected. Before, a selected Fractolian could only be dragged by its title strip and a click on a knob still turned it. Reported by jaynothin.
+- Fractolian: Shift-click on an empty part of the panel now adds the module to the selection, as on other modules.
+
 ## 2.8.1
 
 - Rift: removed the tag *Stereo*, which isn't one of VCV's module tags. Rift is tagged *Reverb* and *Effect*.

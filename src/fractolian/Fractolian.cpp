@@ -758,10 +758,16 @@ struct FractolianWidget : ModuleWidget {
         addOutput(createOutputCentered<OutputJack>(mm2px(Vec(OUT_X+6.2,122)),m,F::AUDIO_OUTPUT));
     }
     void onButton(const event::Button& e) override {
-        if(e.button==GLFW_MOUSE_BUTTON_LEFT && e.pos.y>=px(8.4f)) {
+        // A selected module (Rack's red highlight) is Rack's to handle: it drags from
+        // anywhere on the panel, and the controls under the mouse stay untouched.
+        const bool selected=APP->scene&&APP->scene->rack&&APP->scene->rack->isSelected(this);
+        if(!selected && e.button==GLFW_MOUSE_BUTTON_LEFT && e.pos.y>=px(8.4f)) {
             // Dispatch to the controls first. Empty body space has no drag target.
             widget::Widget::onButton(e);
-            if(!e.isConsumed()) e.consume(nullptr);
+            if(e.isConsumed())return;
+            // Shift-click on empty panel space selects the module, as on any Rack module.
+            if(e.action==GLFW_PRESS && (e.mods&RACK_MOD_MASK)==GLFW_MOD_SHIFT)APP->scene->rack->select(this,true);
+            e.consume(nullptr);
             return;
         }
         ModuleWidget::onButton(e);
