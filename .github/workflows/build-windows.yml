@@ -35,7 +35,8 @@ jobs:
           make -j2 RACK_DIR="$PWD/.sdk/Rack-SDK" dist
           package="dist/$slug-$version-win-x64.vcvplugin"
           mkdir .check
-          zstd -dc "$package" | tar -xf - -C .check
+          zstd -dc "$package" > .check.tar   # through a file, not a pipe (see build-mac.yml)
+          tar -xf .check.tar -C .check
           test -s ".check/$slug/plugin.dll"
           cmp plugin.json ".check/$slug/plugin.json"
           # Every file in res/ (all modules) must be in the package unchanged.
