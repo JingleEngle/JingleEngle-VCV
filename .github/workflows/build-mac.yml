@@ -48,7 +48,10 @@ jobs:
           make -j2 RACK_DIR="$RUNNER_TEMP/Rack-SDK" dist
           package="dist/$slug-$version-mac-$ARCH.vcvplugin"
           mkdir "$RUNNER_TEMP/check"
-          zstd -dc "$package" | tar -xf - -C "$RUNNER_TEMP/check"
+          # Unpack through a file, not a pipe: tar stops reading at the end-of-archive mark, and
+          # zstd writing the padding after it then fails with "Broken pipe" on some runs.
+          zstd -dc "$package" > "$RUNNER_TEMP/check.tar"
+          tar -xf "$RUNNER_TEMP/check.tar" -C "$RUNNER_TEMP/check"
           plugin="$RUNNER_TEMP/check/$slug/plugin.dylib"
           test "$(lipo -archs "$plugin")" = "$MACHO"
           codesign --verify --strict "$plugin"
