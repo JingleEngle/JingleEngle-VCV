@@ -77,7 +77,13 @@ def plateau_cell(i):
 def cell_knob(i): return plateau_cell(i)['knob']
 IO_Y = 18.8
 BY = 120.4                          # bottom button row
-BEND_COLW, BEND_X0, BEND_Y0, BEND_ROWH = 16.0, S + 1.66, 12.2, 27.8
+# 2.8.5: rows are 1.3 mm shorter (and start 0.5 mm higher) to make room for the
+# lock strip along the bottom; inside a cell everything keeps its place.
+BEND_COLW, BEND_X0, BEND_Y0, BEND_ROWH = 16.0, S + 1.66, 11.7, 26.5
+CELL_TOP, CELL_H = 0.9, 25.7        # cell box: from row top + 0.9, this tall
+LOCK_Y = 122.45                     # lock strip: button and trigger jack centres
+LOCK_BTN_X = (120.0, 150.0, 181.0)  # INVERT, RESET, RANDOM (keep in step with kLockBtnX in Rift.cpp)
+LOCK_JACK_DX = 7.8
 def bend_pos(r):
     return (BEND_X0 + BEND_COLW * (0.5 + r % 9), BEND_Y0 + BEND_ROWH * (r // 9) + 11.0)
 def tier(r): return 0 if r < 5 else (1 if r < 17 else 2)
@@ -284,8 +290,8 @@ def bend_section(order, labels):
         x, y = bend_pos(r)
         top = y - 11.0
         col = TIER[tier(r)] if r < 33 else COPPER
-        o.append(cell(x - 7.5, top + 0.3, 15.0, BEND_ROWH - 0.8, col, CELLFILL, cut=1.3, top_bracket=False))
-        o.append(f'<rect x="{x-5.0:.2f}" y="{top+0.3:.2f}" width="10.0" height="0.7" fill="{col}"/>')
+        o.append(cell(x - 7.5, top + CELL_TOP, 15.0, CELL_H, col, CELLFILL, cut=1.3, top_bracket=False))
+        o.append(f'<rect x="{x-5.0:.2f}" y="{top+CELL_TOP:.2f}" width="10.0" height="0.7" fill="{col}"/>')
         if r < 33:
             t = tier(r)
             kr = [6.35, 5.0, 4.0][t]
@@ -296,7 +302,7 @@ def bend_section(order, labels):
                 o.append(rays(x, y, kr + 0.7, kr + 1.6, (-135, -90, 90, 135)))
             o.append(diamond(x - 0.2, y + 11.0, 0.45))
     for row in range(1, 4):
-        yy = BEND_Y0 + BEND_ROWH * row - 0.1
+        yy = BEND_Y0 + BEND_ROWH * row + 0.5   # middle of the gap between rows
         for c in range(10):
             o.append(diamond(BEND_X0 + BEND_COLW * c, yy, 0.55))
     for r, bid in enumerate(order):
@@ -304,10 +310,24 @@ def bend_section(order, labels):
         o.append(label(labels[bid], x, y - 7.4))
     # utility cells
     x, y = bend_pos(33); o.append(label('AMOUNT', x, y - 7.4)); o.append(label('CV', x - 4.3, y + 12.2))
-    x, y = bend_pos(34); o.append(label('STOCK', x, y - 7.4)); o.append(label('RANDOM', x, y + 13.0 - 5.4))
-    for yy in (y - 1.0, y + 13.0):   # button -> trigger jack link
+    x, y = bend_pos(34); o.append(label('STOCK', x, y - 7.4)); o.append(label('RANDOM', x, y + 11.0 - 5.4))
+    for yy in (y - 1.0, y + 11.0):   # button -> trigger jack link
         o.append(connector(x - 0.7, x - 0.6, yy))
     x, y = bend_pos(35); o.append(label('SLEW', x - 1.6, y - 7.4))   # GUARD lamp at x+5.6 on the title line
+    o.append(lock_strip())
+    return ''.join(o)
+
+def lock_strip():
+    """Bottom of the bend section: LOCKS, then INVERT / RESET / RANDOM, each a
+    button followed by its trigger jack. (Each bend knob's own lock button sits
+    at its upper right and needs no art.)"""
+    o = []
+    top = BEND_Y0 + BEND_ROWH * 4 + 0.5
+    x0, x1 = BEND_X0 + 0.5, LOCK_BTN_X[-1] + LOCK_JACK_DX + 5.6
+    o.append(cell(x0, top, x1 - x0, H - 1.9 - top, COPPER, CELLFILL, cut=1.3, top_bracket=False))
+    o.append(label('LOCKS', x0 + 3.0 + text_width('LOCKS', LABEL_EM) / 2, LOCK_Y))
+    for name, bx in zip(('INVERT', 'RESET', 'RANDOM'), LOCK_BTN_X):
+        o.append(label(name, bx - 4.4 - text_width(name, LABEL_EM) / 2, LOCK_Y))
     return ''.join(o)
 
 def layered_svg(body, background=None):

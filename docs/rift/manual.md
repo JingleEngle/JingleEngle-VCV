@@ -72,7 +72,7 @@ Rift's panel is 41 HP wide and divides cleanly into two territories.
 - Below, in pairs and threes, each with a knob, an attenuverter and a CV jack: **DRY** and **WET**; **IN LO CUT** and **IN HI CUT**; **SIZE**, **DIFFUSION** and **DECAY**; **VERB LO CUT** and **VERB HI CUT**; and the modulation trio **SPEED**, **SHAPE** and **DEPTH**.
 - Along the bottom: **HOLD** (a button, a gate jack, and a small yellow latch button beside it), **CLEAR** (a button and a trigger jack), **TUNED** and **DIFF** (two green latching buttons).
 
-**The right 29 HP is the rift itself:** a grid of nine columns and four rows. Thirty-three of its thirty-six cells hold one bend each. Every bend cell contains the same three things: a knob above, an attenuverter at lower left, and a CV jack at lower right. The last three cells, at the bottom right, hold the controls that act on all the bends together: **AMOUNT**, **STOCK** and **RANDOM**, and **SLEW**.
+**The right 29 HP is the rift itself:** a grid of nine columns and four rows. Thirty-three of its thirty-six cells hold one bend each. Every bend cell contains the same three things: a knob above, an attenuverter at lower left, and a CV jack at lower right. The last three cells, at the bottom right, hold the controls that act on all the bends together: **AMOUNT**, **STOCK** and **RANDOM**, and **SLEW**. Each bend knob also carries a small red **lock** button at its upper right, and a **LOCKS** strip along the bottom of the grid acts on all the locks at once.
 
 The bends are not arranged alphabetically, or by where they sit in the circuit. They are arranged **by how much they change the sound**, from most to least, reading left to right and top to bottom like a page of text. This order was not guessed. Each bend was swept across its range against a battery of test signals, and the change in the sound's spectrum was measured and averaged. The knob in the top left corner, GLOBAL, changed the sound more than twice as much as any other. The knob in the last bend cell, IN AP2, changed it least.
 
@@ -296,9 +296,9 @@ On every lap of the figure eight, the DECAY setting removes a certain amount of 
 
 ---
 
-## 9. The Bend Utilities: AMOUNT, STOCK, RANDOM, SLEW
+## 9. The Bend Utilities: AMOUNT, STOCK, RANDOM, SLEW, LOCKS
 
-The last three cells of the grid control the bends as a body.
+The last three cells of the grid, and the strip beneath it, control the bends as a body.
 
 ### AMOUNT
 
@@ -327,6 +327,20 @@ The default of 50 ms is chosen to prevent clicks while still feeling immediate u
 At full, ±10 V at the SLEW CV jack sweeps the whole range, so a voltage can tighten or loosen the glide as the music requires.
 
 The small **red lamp** to the right of the SLEW title is the **GUARD** lamp, described in the next chapter.
+
+### Locks
+
+Every explorer, sooner or later, finds a place worth keeping. A tail with exactly the right shimmer, a resonance tuned just so, and then one press of RANDOM too many, and it is gone.
+
+The locks are for that moment. At the upper right of every bend knob sits a small button. Click it and it lights a bright red: that knob is now **locked**, and RANDOM will pass it by. Its button, its trigger and the menu's *Randomize bends only* all leave it exactly where it is, and so does Rack's own Randomize (Ctrl+R). Click again and the light goes dark; the knob is free once more. A locked knob still turns by hand, still answers its CV, and still returns home when you press STOCK, which resets every bend, locked or not. The locks are saved with the patch.
+
+The **LOCKS** strip along the bottom of the grid acts on all thirty-three locks together. Each of its three buttons has a trigger jack beside it, answering a rising edge above about 1 V:
+
+- **INVERT** turns every lock over: the locked knobs are freed, and the free ones locked. Lock the handful you want to change, press INVERT, and RANDOM now changes only those.
+- **RESET** unlocks every knob.
+- **RANDOM** locks a random half of the knobs, a fresh choice each time. Patched to a slow clock alongside the main RANDOM trigger, it makes each new world keep a different part of the last one.
+
+The buttons light while they are pressed or triggered.
 
 ---
 
@@ -370,6 +384,7 @@ Right-click on an empty part of the panel and, below Rack's usual entries, you w
 **Bends.**
 - *Reset all bends to stock Plateau*: the same as the STOCK button.
 - *Randomize bends only (within safe limits)*: the same as the RANDOM button.
+- *Invert locks*, *Reset locks (unlock all)*, *Randomize locks*: the same as the three LOCKS buttons.
 - *Runaway guard*: on by default. See [Safeguards](#the-runaway-guard).
 
 **Output.**
@@ -510,10 +525,12 @@ Lengths are in samples at Dattorro's reference rate of 29,761 Hz. Every bend has
 | STOCK (red) | button + trigger | | All bends back to stock |
 | RANDOM (blue) | button + trigger | | All bends to random safe values |
 | SLEW | 1 ms to 2 s | 50 ms | Glide time for all bends; has CV and attenuverter |
+| Lock (red, upper right of each bend) | on / off | off | Locked knobs are skipped by RANDOM and Ctrl+R; saved with the patch |
+| LOCKS: INVERT / RESET / RANDOM | buttons + triggers | | Flip every lock / unlock all / lock a random half |
 | GUARD lamp (red, by SLEW) | | | Runaway guard is holding the loop down |
 | LIMIT lamp (yellow, by OUT) | | | Output limiter is reducing the level |
 
-**Right-click menu:** Reset all bends · Randomize bends only · Runaway guard (**on**) · Output limiter (**on**) · Limiter ceiling (5 / **8** / 10 V) · Patches from older versions · Pre-delay CV sensitivity · Input sensitivity · Output saturation (**off**). Defaults in bold.
+**Right-click menu:** Reset all bends · Randomize bends only · Invert locks · Reset locks · Randomize locks · Runaway guard (**on**) · Output limiter (**on**) · Limiter ceiling (5 / **8** / 10 V) · Patches from older versions · Pre-delay CV sensitivity · Input sensitivity · Output saturation (**off**). Defaults in bold.
 
 For the engineering detail behind all of this (the test methods, the measured impact of every bend, and the precise list of Plateau behaviours Rift reproduces), see the [technical notes](notes.md) and the [test report](testing.md).
 

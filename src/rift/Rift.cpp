@@ -41,6 +41,9 @@ struct Rift : Module {
         BEND_RANDOM_PARAM,
         BEND_SLEW_PARAM,
         BEND_SLEW_CV_PARAM,
+        // Bend locks (2.8.5): a locked knob is left alone by RANDOM
+        ENUMS(BEND_LOCK_PARAM, NUM_BENDS),
+        LOCK_INVERT_PARAM, LOCK_RESET_PARAM, LOCK_RANDOM_PARAM,
         PARAMS_LEN
     };
     enum InputId {
@@ -55,6 +58,7 @@ struct Rift : Module {
         ENUMS(BEND_CV_INPUT, NUM_BENDS),
         BEND_RESET_TRIG_INPUT, BEND_RANDOM_TRIG_INPUT,
         BEND_SLEW_CV_INPUT,
+        LOCK_INVERT_TRIG_INPUT, LOCK_RESET_TRIG_INPUT, LOCK_RANDOM_TRIG_INPUT,
         INPUTS_LEN
     };
     enum OutputId { LEFT_OUTPUT, RIGHT_OUTPUT, OUTPUTS_LEN };
@@ -62,6 +66,8 @@ struct Rift : Module {
         FREEZE_LIGHT, CLEAR_LIGHT, FREEZE_TOGGLE_LIGHT, TUNED_MODE_LIGHT, DIFFUSE_INPUT_LIGHT,
         GUARD_LIGHT, BEND_RESET_LIGHT, BEND_RANDOM_LIGHT,
         LIMIT_LIGHT,
+        ENUMS(BEND_LOCK_LIGHT, NUM_BENDS),
+        LOCK_INVERT_LIGHT, LOCK_RESET_LIGHT, LOCK_RANDOM_LIGHT,
         LIGHTS_LEN
     };
 
@@ -104,6 +110,8 @@ struct Rift : Module {
     float lastSlewKnob = -1.f;
     dsp::SchmittTrigger bendResetTrigger, bendRandomTrigger;      // panel buttons
     dsp::SchmittTrigger resetTrigIn, randomTrigIn;               // trigger inputs
+    // Lock group: INVERT, RESET (unlock all), RANDOM (pick which are locked)
+    dsp::SchmittTrigger lockBtn[3], lockTrigIn[3];
     dsp::ClockDivider lightDivider;
 
     Rift() {
@@ -169,6 +177,20 @@ struct Rift : Module {
         configParam(BEND_SLEW_CV_PARAM, -1.f, 1.f, 0.f, "Bend slew CV", "%", 0.f, 100.f);
         configInput(BEND_SLEW_CV_INPUT, "Bend slew CV (±10 V × attenuverter sweeps the full range)");
 
+        // ---- Bend locks ----
+        for (int i = 0; i < NUM_BENDS; ++i) {
+            SwitchQuantity* lq = configSwitch(BEND_LOCK_PARAM + i, 0.f, 1.f, 0.f, string::f("%s lock", kBends[i].name),
+                                              {"Unlocked (RANDOM can change it)", "Locked (RANDOM leaves it alone)"});
+            lq->randomizeEnabled = false;   // Rack's own randomize never flips a lock
+            configLight(BEND_LOCK_LIGHT + i, string::f("%s locked", kBends[i].name));
+        }
+        configButton(LOCK_INVERT_PARAM, "Invert locks (locked knobs unlock, unlocked knobs lock)");
+        configButton(LOCK_RESET_PARAM, "Reset locks (unlock every knob)");
+        configButton(LOCK_RANDOM_PARAM, "Randomize locks (lock a random half of the knobs)");
+        configInput(LOCK_INVERT_TRIG_INPUT, "Invert locks trigger");
+        configInput(LOCK_RESET_TRIG_INPUT, "Reset locks trigger");
+        configInput(LOCK_RANDOM_TRIG_INPUT, "Randomize locks trigger");
+
         configInput(LEFT_INPUT, "Left");
         configInput(RIGHT_INPUT, "Right");
         configInput(DRY_CV_INPUT, "Dry level CV");
@@ -226,9 +248,32 @@ struct Rift : Module {
             params[BEND_PARAM + i].setValue(kBends[i].defV);
     }
 
+    bool bendLocked(int i) { return params[BEND_LOCK_PARAM + i].getValue() > 0.5f; }
+
+    // RANDOM (button, trigger, menu): every unlocked knob gets a new value
     void randomizeBends() {
         for (int i = 0; i < NUM_BENDS; ++i)
-            params[BEND_PARAM + i].setValue(kBends[i].minV + random::uniform() * (kBends[i].maxV - kBends[i].minV));
+            if (!bendLocked(i))
+                params[BEND_PARAM + i].setValue(kBends[i].minV + random::uniform() * (kBends[i].maxV - kBends[i].minV));
+    }
+
+    void invertLocks() {
+        for (int i = 0; i < NUM_BENDS; ++i) params[BEND_LOCK_PARAM + i].setValue(bendLocked(i) ? 0.f : 1.f);
+    }
+    void resetLocks() {
+        for (int i = 0; i < NUM_BENDS; ++i) params[BEND_LOCK_PARAM + i].setValue(0.f);
+    }
+    void randomizeLocks() {
+        for (int i = 0; i < NUM_BENDS; ++i) params[BEND_LOCK_PARAM + i].setValue(random::uniform() < 0.5f ? 1.f : 0.f);
+    }
+
+    // Rack's own Randomize (Ctrl+R) also leaves locked knobs where they are.
+    void onRandomize(const RandomizeEvent& e) override {
+        float keep[NUM_BENDS];
+        for (int i = 0; i < NUM_BENDS; ++i) keep[i] = params[BEND_PARAM + i].getValue();
+        Module::onRandomize(e);
+        for (int i = 0; i < NUM_BENDS; ++i)
+            if (bendLocked(i)) params[BEND_PARAM + i].setValue(keep[i]);
     }
 
     void pushBends() {
@@ -261,6 +306,16 @@ struct Rift : Module {
         if (resetBtn || resetIn) {
             resetBends();
             bendCounter = 0;
+        }
+        // Lock group: panel button or trigger (rising edge past ~1 V)
+        for (int k = 0; k < 3; ++k) {
+            const bool b = lockBtn[k].process(params[LOCK_INVERT_PARAM + k].getValue());
+            const bool t = lockTrigIn[k].process(inputs[LOCK_INVERT_TRIG_INPUT + k].getVoltage(), 0.1f, 1.f);
+            if (b || t) {
+                if (k == 0) invertLocks();
+                else if (k == 1) resetLocks();
+                else randomizeLocks();
+            }
         }
         const bool randomBtn = bendRandomTrigger.process(params[BEND_RANDOM_PARAM].getValue());
         const bool randomIn = randomTrigIn.process(inputs[BEND_RANDOM_TRIG_INPUT].getVoltage(), 0.1f, 1.f);
@@ -327,6 +382,11 @@ struct Rift : Module {
                 (params[BEND_RESET_PARAM].getValue() > 0.f || resetTrigIn.isHigh()) ? 1.f : 0.f);
             lights[BEND_RANDOM_LIGHT].setBrightness(
                 (params[BEND_RANDOM_PARAM].getValue() > 0.f || randomTrigIn.isHigh()) ? 1.f : 0.f);
+            for (int i = 0; i < NUM_BENDS; ++i)
+                lights[BEND_LOCK_LIGHT + i].setBrightness(bendLocked(i) ? 1.f : 0.f);
+            for (int k = 0; k < 3; ++k)
+                lights[LOCK_INVERT_LIGHT + k].setBrightness(
+                    (params[LOCK_INVERT_PARAM + k].getValue() > 0.f || lockTrigIn[k].isHigh()) ? 1.f : 0.f);
         }
     }
 
@@ -527,7 +587,7 @@ static Vec cellJack(int i)  { return Vec(kCellPos[i].j[0], kCellPos[i].j[1]); }
 static int tierOf(int r) { return r < 5 ? 0 : (r < 17 ? 1 : 2); }
 static constexpr float kBendColW = 16.f;
 static constexpr float kBendX0 = kSplitX + 1.66f;
-static constexpr float kBendRowH = 27.8f, kBendY0 = 12.2f;
+static constexpr float kBendRowH = 26.5f, kBendY0 = 11.7f;   // 2.8.5: rows 1.3 mm shorter, for the lock strip
 // slot 0..35; slots 33-35 hold BEND AMOUNT, STOCK and GUARD
 static Vec bendPos(int r) {
     const int col = r % 9, row = r / 9;
@@ -541,6 +601,27 @@ static Vec bendJack(int r)  { Vec p = bendPos(r); return Vec(p.x + 3.9f, p.y + 1
 
 // Photo background drawn underneath the SVG panel (Rack's SVG renderer can't
 // show embedded raster images). The SVG keeps the frame, labels and ornaments.
+// ---- Bend locks: a small latch with a bright red light (lit = locked) ----
+struct LockRedLight : GrayModuleLightWidget {
+    LockRedLight() {
+        bgColor = nvgRGB(0x3a, 0x0e, 0x0b);              // dark red when unlocked, so the button stays visible
+        addBaseColor(nvgRGB(0xff, 0x30, 0x20));          // brighter than Rack's stock red
+    }
+};
+struct LockBezel : app::SvgSwitch {
+    LockBezel() {
+        momentary = false;
+        latch = true;
+        addFrame(Svg::load(asset::plugin(pluginInstance, "res/rift/LockBezel.svg")));
+    }
+};
+using LockLatch = LightButton<LockBezel, SmallSimpleLight<LockRedLight>>;
+static constexpr float kLockDx = 5.8f, kLockDy = -4.8f;   // upper right of each bend knob
+// Lock strip along the bottom of the bend section: button, then its trigger jack
+static constexpr float kLockStripY = 122.45f;
+static constexpr float kLockBtnX[3] = {120.f, 150.f, 181.f};   // INVERT, RESET, RANDOM
+static constexpr float kLockJackDx = 7.8f;
+
 struct RiftWidget : ModuleWidget {
     int shownTheme = 0;
 
@@ -614,6 +695,16 @@ struct RiftWidget : ModuleWidget {
             else addParam(createParamCentered<RoundSmallBlackKnob>(mm2px(p), module, pid));
             addParam(createParamCentered<Trimpot>(mm2px(bendAtten(r)), module, Rift::BEND_CV_PARAM + id));
             addInput(createInputCentered<DarkPJ301MPort>(mm2px(bendJack(r)), module, Rift::BEND_CV_INPUT + id));
+            addParam(createLightParamCentered<LockLatch>(mm2px(Vec(p.x + kLockDx, p.y + kLockDy)), module,
+                                                         Rift::BEND_LOCK_PARAM + id, Rift::BEND_LOCK_LIGHT + id));
+        }
+
+        // Lock strip: INVERT, RESET, RANDOM, each with a trigger jack
+        for (int k = 0; k < 3; ++k) {
+            addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<LockRedLight>>>(
+                mm2px(Vec(kLockBtnX[k], kLockStripY)), module, Rift::LOCK_INVERT_PARAM + k, Rift::LOCK_INVERT_LIGHT + k));
+            addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(kLockBtnX[k] + kLockJackDx, kLockStripY)), module,
+                                                         Rift::LOCK_INVERT_TRIG_INPUT + k));
         }
 
         // Last three grid slots: BEND AMOUNT (+CV), STOCK reset, GUARD light
@@ -623,11 +714,11 @@ struct RiftWidget : ModuleWidget {
             addInput(createInputCentered<DarkPJ301MPort>(mm2px(bendJack(33)), module, Rift::BEND_AMOUNT_CV_INPUT));
             p = bendPos(34);
             // button on the left, trigger jack on the right, for each
-            const Vec stockP(p.x - 3.7f, p.y - 1.f), randP(p.x - 3.7f, p.y + 13.f);
+            const Vec stockP(p.x - 3.7f, p.y - 1.f), randP(p.x - 3.7f, p.y + 11.f);   // RANDOM on the jack row (2.8.5)
             addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<RedLight>>>(mm2px(stockP), module, Rift::BEND_RESET_PARAM, Rift::BEND_RESET_LIGHT));
             addParam(createLightParamCentered<VCVLightButton<MediumSimpleLight<BlueLight>>>(mm2px(randP), module, Rift::BEND_RANDOM_PARAM, Rift::BEND_RANDOM_LIGHT));
             addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(p.x + 3.3f, p.y - 1.f)), module, Rift::BEND_RESET_TRIG_INPUT));
-            addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(p.x + 3.3f, p.y + 13.f)), module, Rift::BEND_RANDOM_TRIG_INPUT));
+            addInput(createInputCentered<DarkPJ301MPort>(mm2px(Vec(p.x + 3.3f, p.y + 11.f)), module, Rift::BEND_RANDOM_TRIG_INPUT));
             p = bendPos(35);
             // SLEW laid out like a bend cell: knob, attenuverter, CV jack
             addParam(createParamCentered<RoundBlackKnob>(mm2px(p), module, Rift::BEND_SLEW_PARAM));
@@ -650,6 +741,9 @@ struct RiftWidget : ModuleWidget {
         menu->addChild(createMenuLabel("Bends"));
         menu->addChild(createMenuItem("Reset all bends to stock Plateau", "", [=]() { module->resetBends(); }));
         menu->addChild(createMenuItem("Randomize bends only (within safe limits)", "", [=]() { module->randomizeBends(); }));
+        menu->addChild(createMenuItem("Invert locks", "", [=]() { module->invertLocks(); }));
+        menu->addChild(createMenuItem("Reset locks (unlock all)", "", [=]() { module->resetLocks(); }));
+        menu->addChild(createMenuItem("Randomize locks", "", [=]() { module->randomizeLocks(); }));
         menu->addChild(createBoolPtrMenuItem("Runaway guard", "", &module->reverb.runawayGuard));
 
         menu->addChild(new MenuSeparator);

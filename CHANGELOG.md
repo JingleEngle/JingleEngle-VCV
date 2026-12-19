@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.5
+
+- Rift: **bend locks**. A small red button at the upper right of each bend knob locks it: a locked knob (lit bright red) is skipped by RANDOM (button, trigger and menu) and by Rack's Randomize. It still turns by hand, follows its CV and resets with STOCK. Locks are saved with the patch.
+- Rift: a **LOCKS** strip along the bottom of the bend grid: **INVERT** (flip every lock), **RESET** (unlock all) and **RANDOM** (lock a random half), each with a trigger input. Also in the right-click menu.
+- Rift: to make room, the four bend rows are 1.3 mm shorter; inside each cell everything keeps its place. The STOCK cell's RANDOM button and jack moved up to the jack row. Jay's *jaynothin's practical theme* is refitted to match (`tools/rift/refit_theme_rows.py` does the same for any hand-made theme).
+
 ## 2.8.4
 
 - Fractolian: the second panel theme is now called *jaynothin's practical theme* in the right-click menu, the same name as on Rift. *JingleEngle (default)* remains the default. Patches that use the theme keep it.

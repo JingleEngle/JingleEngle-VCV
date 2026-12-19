@@ -20,8 +20,12 @@ btn(5.6, by); jack(14.0, by); btn(22.0, by, '#fd0'); btn(29.8, by); jack(37.8, b
 for r in range(33):
     x, y = P.bend_pos(r); t = P.tier(r)
     knob(x, y, [6.3, 5.0, 4.0][t]); knob(x - 4.3, y + 11, 3.0); jack(x + 3.9, y + 11)
+for r in range(33):   # lock buttons, upper right of each bend knob (a few shown lit)
+    x, y = P.bend_pos(r); els.append(f'<circle cx="{x+5.8:.2f}" cy="{y-4.8:.2f}" r="1.2" fill="#161616" stroke="#7a7a7a" stroke-width="0.2"/>'
+                                      f'<circle cx="{x+5.8:.2f}" cy="{y-4.8:.2f}" r="0.95" fill="{"#ff3020" if r in (0, 6, 20) else "#3a0e0b"}"/>')
+for bx in P.LOCK_BTN_X: btn(bx, P.LOCK_Y, '#ff3020'); jack(bx + P.LOCK_JACK_DX, P.LOCK_Y)
 x, y = P.bend_pos(33); knob(x, y, 5.0); jack(x + 3.9, y + 11)
-x, y = P.bend_pos(34); btn(x - 3.7, y - 1, '#f33'); btn(x - 3.7, y + 13, '#39f'); jack(x + 3.3, y - 1); jack(x + 3.3, y + 13)
+x, y = P.bend_pos(34); btn(x - 3.7, y - 1, '#f33'); btn(x - 3.7, y + 11, '#39f'); jack(x + 3.3, y - 1); jack(x + 3.3, y + 11)
 x, y = P.bend_pos(35); knob(x, y, 5.0); knob(x - 4.3, y + 11, 3.0); jack(x + 3.9, y + 11); els.append(f'<circle cx="{x+5.6}" cy="{y-7.4}" r="1.5" fill="#600"/>')
 for x in (5.08, P.W - 10.16):
     for y in (2.54, P.H - 2.54): els.append(f'<circle cx="{x+2.54:.2f}" cy="{y:.2f}" r="2.2" fill="#444" stroke="#999" stroke-width="0.3"/>')
