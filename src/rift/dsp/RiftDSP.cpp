@@ -112,7 +112,12 @@ void RiftReverb::freeze(bool f) {
 void RiftReverb::setSlew(double seconds) {
     // One-pole glide, advanced every kSlewBlock samples (1 = every sample;
     // longer blocks step the delay lengths and click, see test/clicktest.cpp).
-    slewCoef = seconds <= 0.0 ? 0.0 : std::exp(-(double)kSlewBlock / (seconds * sampleRate));
+    const double next = seconds <= 0.0 ? 0.0 : std::exp(-(double)kSlewBlock / (seconds * sampleRate));
+    // A different coefficient can restart a glide that rounded to a standstill.
+    if (next != slewCoef) {
+        slewCoef = next;
+        bendsMoving = NUM_BENDS;
+    }
 }
 
 void RiftReverb::setBend(int id, float v) {
@@ -137,6 +142,10 @@ void RiftReverb::tickSlew() {
         if (c == t) continue;
         c = (float)(t + (c - t) * slewCoef);
         if (std::fabs(c - t) < 1e-6f * (kBends[i].maxV - kBends[i].minV)) c = t;
+        // With a slow slew the last step can round back to the same
+        // float before the snap threshold. Keep that exact value and
+        // retry only when setBend or setSlew changes an input.
+        if (c == bendCur[i]) continue;
         bendCur[i] = c;
         applyBend(i, c);
         if (c != t) ++moving;
@@ -239,8 +248,14 @@ void RiftReverb::process(double inL, double inR) {
 
     const double decay = frozen ? 1.0 : decayParam;
     const double split = bend[B_DECAY_SPLIT];
-    const double inner = (split == 1.0) ? decay : std::pow(decay, split);
-    const double outer = ((split == 1.0) ? decay : std::pow(decay, 2.0 - split)) * bend[B_LOOP_GAIN] * guardGain;
+    if (split != 1.0 && (decay != cachedDecay || split != cachedSplit)) {
+        cachedDecay = decay;
+        cachedSplit = split;
+        innerDecay = std::pow(decay, split);
+        outerDecay = std::pow(decay, 2.0 - split);
+    }
+    const double inner = (split == 1.0) ? decay : innerDecay;
+    const double outer = ((split == 1.0) ? decay : outerDecay) * bend[B_LOOP_GAIN] * guardGain;
 
     leftSum += feed;
     rightSum += feed;

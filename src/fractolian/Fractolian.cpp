@@ -681,7 +681,7 @@ struct FacePainter : widget::Widget {
 };
 // Quality against CPU. These are saved with the patch, not with tones.
 void addEngineOptions(Menu* menu,F* m) {
-    const bool full=m->engineOversampling.load()>=fractal::live::OVERSAMPLE&&!m->engineGlide.load();
+    const bool full=m->engineOversampling.load()>=fractal::live::OVERSAMPLE&&!m->engineGlide.load()&&!m->limitRoughness.load();
     menu->addChild(createSubmenuItem("Engine quality",full?"Full":"Lower CPU",[m](Menu* sub){
         sub->addChild(createMenuLabel("Oversampling"));
         sub->addChild(createCheckMenuItem("2x","best",[m]{return m->engineOversampling.load()>=fractal::live::OVERSAMPLE;},
@@ -694,6 +694,12 @@ void addEngineOptions(Menu* menu,F* m) {
             [m]{m->engineGlide.store(0);}));
         sub->addChild(createCheckMenuItem("Glide between updates","20 to 40% less CPU while zoom or position move",[m]{return m->engineGlide.load()!=0;},
             [m]{m->engineGlide.store(1);}));
+        sub->addChild(new MenuSeparator);
+        sub->addChild(createMenuLabel("Roughness updates"));
+        sub->addChild(createCheckMenuItem("Full rate","original",[m]{return !m->limitRoughness.load();},
+            [m]{m->limitRoughness.store(false);}));
+        sub->addChild(createCheckMenuItem("Limit to 30 Hz","lighter with CV",[m]{return m->limitRoughness.load();},
+            [m]{m->limitRoughness.store(true);}));
     }));
 }
 // Drawing load against smoothness. Saved with the patch, not with tones.

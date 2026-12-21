@@ -75,6 +75,10 @@ struct PackedBand {
 };
 struct PackedTables {
     std::array<PackedBand, BANDS> bands;
+#if defined(FRACTAL_LIVE_HAS_SSE2)
+    // One load per grid point covers all four corners.
+    std::array<float, GAIN_COLUMNS * GAIN_ROWS * 4> profile;
+#endif
 };
 
 struct Bank {
@@ -112,6 +116,11 @@ inline void pack(Bank& bank) {
         }
         for (int k = 0; k < 16; ++k) out.coeff[n*16 + k] = out.coeff[k];
     }
+#if defined(FRACTAL_LIVE_HAS_SSE2)
+    for (int i = 0; i < GAIN_COLUMNS * GAIN_ROWS; ++i)
+        for (int j = 0; j < 4; ++j)
+            packed->profile[4*i+j] = bank.corners[j]->gainProfile[i];
+#endif
     bank.packed = std::move(packed);
 }
 
@@ -576,6 +585,12 @@ inline double shapeRate(const Bank& bank,const Settings& c,double from,double di
         const double pos=side?to:from,start=pos-span*.5;
         const auto left=detail::coordinate(start),right=detail::coordinate(start+span);
         const auto profile=detail::profileCoordinate(pos,c.logZoom,c.autoLevel);
+        // All four corners and both bands probe the same positions.
+        detail::Coordinate points[24];
+        for(int i=0;i<24;++i){
+            const double phase=(i+(i%2?.73:.31))/24.;
+            points[i]=detail::coordinate(start+span*phase);
+        }
         for(int j=0;j<4;++j){
             const auto& corner=*bank.corners[j];
             const double g=w[j]*detail::profileGain(corner,profile);
@@ -588,7 +603,7 @@ inline double shapeRate(const Bank& bank,const Settings& c,double from,double di
                 detail::bounds(table,left,right,span,delta,mean);
                 for(int i=0;i<24;++i){
                     const double phase=(i+(i%2?.73:.31))/24.;
-                    waves[side][i]+=weight*(detail::tableValue(table,detail::coordinate(start+span*phase))-delta*phase-mean);
+                    waves[side][i]+=weight*(detail::tableValue(table,points[i])-delta*phase-mean);
                 }
             }
         }
@@ -848,7 +863,7 @@ class Voice {
     }
 
     FRACTAL_LIVE_NOINLINE void fillWindow(const Bank* bank, const detail::TableView& view, double start, double span,
-                    int band, bool next, WindowCache& cache) {
+                    int band, bool next, WindowCache& cache, const WindowCache* lower = nullptr) {
         prepareGeometry(start, span);
         cache.bank = bank; cache.start = start; cache.span = span;
         cache.revision = bank->revision;
@@ -856,12 +871,48 @@ class Voice {
         cache.logZoom = current_.logZoom; cache.autoLevel = current_.autoLevel;
         ++boundsUpdates_;
         const double inverseSpan = 1/span;
-        detail::boundsQuad(view.bands[0], geometry_.left, geometry_.right, inverseSpan,
-                           cache.delta.data(), cache.mean.data());
+        // A lower voice may already have measured our first band as
+        // its second. The gain profile is independent of band, too.
+        if (lower) {
+            std::copy_n(lower->delta.data() + 4, 4, cache.delta.data());
+            std::copy_n(lower->mean.data() + 4, 4, cache.mean.data());
+        } else {
+            detail::boundsQuad(view.bands[0], geometry_.left, geometry_.right, inverseSpan,
+                               cache.delta.data(), cache.mean.data());
+        }
         if (next) detail::boundsQuad(view.bands[1], geometry_.left, geometry_.right, inverseSpan,
                                      cache.delta.data() + 4, cache.mean.data() + 4);
+        if (lower) {
+            cache.gain = lower->gain;
+            return;
+        }
+        const auto& p = geometry_.profile;
+#if defined(FRACTAL_LIVE_HAS_SSE2)
+        if (!p.active) {
+            cache.gain.fill(1.);
+            return;
+        }
+        const auto* grid = bank->packed->profile.data();
+        const __m128 a = _mm_loadu_ps(grid + 4*(p.a+p.i)), b = _mm_loadu_ps(grid + 4*(p.a+p.j));
+        const __m128 c = _mm_loadu_ps(grid + 4*(p.b+p.i)), d = _mm_loadu_ps(grid + 4*(p.b+p.j));
+        // Preserve profileGain's order and promote BEFORE subtraction.
+        const __m128d u = _mm_set1_pd(p.u), f = _mm_set1_pd(p.f);
+        const __m128d one = _mm_set1_pd(1.), level = _mm_set1_pd(p.autoLevel);
+        const auto lerp = [](__m128d x, __m128d y, __m128d t) {
+            return _mm_add_pd(x, _mm_mul_pd(_mm_sub_pd(y, x), t));
+        };
+        const auto pair = [&](__m128 x, __m128 y, __m128 z, __m128 w) {
+            const auto top = lerp(_mm_cvtps_pd(x), _mm_cvtps_pd(y), u);
+            const auto bottom = lerp(_mm_cvtps_pd(z), _mm_cvtps_pd(w), u);
+            return lerp(one, lerp(top, bottom, f), level);
+        };
+        _mm_storeu_pd(cache.gain.data(), pair(a, b, c, d));
+        _mm_storeu_pd(cache.gain.data()+2, pair(_mm_movehl_ps(a,a), _mm_movehl_ps(b,b),
+                                                 _mm_movehl_ps(c,c), _mm_movehl_ps(d,d)));
+#else
         for (int j = 0; j < 4; ++j)
-            cache.gain[j] = detail::profileGain(*bank->corners[j], geometry_.profile);
+            cache.gain[j] = detail::profileGain(*bank->corners[j], p);
+#endif
     }
 
     FRACTAL_LIVE_INLINE const WindowCache& prepareWindow(const Bank* bank, const detail::TableView& view,
@@ -870,17 +921,29 @@ class Voice {
                        SharedFrame* shared, int sub, bool old) {
         if (windowMatches(local, bank, start, span, band, next)) return local;
         if (shared) {
-            auto& entry = shared->entries[(sub*BANDS + band)*2 + (old ? 1 : 0)];
-            if (windowMatches(entry.window, bank, start, span, band, next)
-                && entry.corners[0] == bank->corners[0].get()
-                && entry.corners[1] == bank->corners[1].get()
-                && entry.corners[2] == bank->corners[2].get()
-                && entry.corners[3] == bank->corners[3].get()) {
+            const int index = (sub*BANDS + band)*2 + (old ? 1 : 0);
+            auto& entry = shared->entries[index];
+            const auto matches = [&](const SharedFrame::Entry& e, int b, bool two) {
+                return windowMatches(e.window, bank, start, span, b, two)
+                    && e.corners[0] == bank->corners[0].get()
+                    && e.corners[1] == bank->corners[1].get()
+                    && e.corners[2] == bank->corners[2].get()
+                    && e.corners[3] == bank->corners[3].get();
+            };
+            if (matches(entry, band, next)) {
                 ++shared->hits;
+                // Park a stable window locally so a held voice skips the
+                // shared lookup until its bank, band or controls change.
+                if (settled_) {
+                    local = entry.window;
+                    return local;
+                }
                 return entry.window;
             }
             ++shared->misses;
-            fillWindow(bank, view, start, span, band, next, entry.window);
+            const WindowCache* lower = band > 0 && matches(shared->entries[index-2], band-1, true)
+                ? &shared->entries[index-2].window : nullptr;
+            fillWindow(bank, view, start, span, band, next, entry.window, lower);
             for (int j = 0; j < 4; ++j) entry.corners[j] = bank->corners[j].get();
             return entry.window;
         }
@@ -1130,23 +1193,36 @@ public:
     bool controlGlide() const { return stride_ > 1; }
 
     void setTargets(const Settings& input) {
-        const Settings before = target_;
+        // With CV on one knob, the other targets usually stay put.
+        // Only the first change in a control glide needs the old values.
+        const bool save = stride_ > 1 && !glide_.moved;
+        Settings before;
+        if (save) before = target_;
+        bool changed = false;
+        const auto update = [&](double& field, double v, double hi, double fallback) {
+            if (field == v) return;
+            const double next = safe(v, 0, hi, fallback);
+            changed |= field != next;
+            field = next;
+        };
         target_.frequency = safe(input.frequency, .05, sr_*.42, 220);
-        target_.x = safe(input.x, 0, 1, .5); target_.y = safe(input.y, 0, 1, .5);
-        target_.smoothing = safe(input.smoothing, 0, 1, .25);
-        target_.volume = safe(input.volume, 0, 1, .12589254117941673);
+        update(target_.x, input.x, 1, .5);
+        update(target_.y, input.y, 1, .5);
+        update(target_.smoothing, input.smoothing, 1, .25);
+        update(target_.volume, input.volume, 1, .12589254117941673);
         const double destination=safe(input.position,0,1,.5);
         if(input.mode!=target_.mode){
             guide_=follow_=current_.position;hasGesture_=largeMove_=false;gestureSpeed_=0;
             gestureScale_=1;gestureLimit_=1e30;probeWait_=0;
         }
         if(input.mode==Bend&&destination!=target_.position)trackGesture(destination);
+        changed |= input.mode != target_.mode || destination != target_.position;
         target_.mode=input.mode;target_.position=destination;
-        target_.logZoom = safe(input.logZoom, 0, 6, 0);
-        target_.autoLevel = safe(input.autoLevel, 0, 1, 1);
+        update(target_.logZoom, input.logZoom, 6, 0);
+        update(target_.autoLevel, input.autoLevel, 1, 1);
         target_.glideMs = safe(input.glideMs, 0, 5000, 20);
-        target_.positionSlewMs = safe(input.positionSlewMs, 0, 5000, 80);
-        target_.zoomSlewMs = safe(input.zoomSlewMs, 0, 1000, 35);
+        update(target_.positionSlewMs, input.positionSlewMs, 5000, 80);
+        update(target_.zoomSlewMs, input.zoomSlewMs, 1000, 35);
         if (target_.glideMs != glideMs_) {
             glideMs_ = target_.glideMs; glideStep_ = response(osr_, glideMs_/1000);
         }
@@ -1162,15 +1238,11 @@ public:
         }
         // Pitch and glide do not feed the shape/motion smoothers, so a voice
         // that is only being played (sequenced, bent, vibrato) stays settled.
-        if (target_.x != before.x || target_.y != before.y || target_.smoothing != before.smoothing
-            || target_.volume != before.volume || target_.position != before.position
-            || target_.logZoom != before.logZoom || target_.autoLevel != before.autoLevel
-            || target_.mode != before.mode || target_.positionSlewMs != before.positionSlewMs
-            || target_.zoomSlewMs != before.zoomSlewMs) {
+        if (changed) {
             settled_ = false;
             // A gliding voice works from the average of its targets since the
             // last update. They stood still until now, so the sum starts here.
-            if (!glide_.moved) {
+            if (save) {
                 const double n = glide_.summed;
                 glide_.sum = {{before.x*n, before.y*n, before.smoothing*n, before.volume*n,
                                before.autoLevel*n, before.logZoom*n, before.position*n}};
@@ -1566,9 +1638,14 @@ private:
             if (!std::isfinite(value)) value = 0;
             if (std::abs(value) > .8)
                 value = std::copysign(.8 + .18*std::tanh((std::abs(value) - .8)/.18), value);
-            history_[head_] = history_[head_ + TAPS] = last = value;
-            if (++head_ == TAPS) head_ = 0;
-            if (playHz_ != incrementHz_) { incrementHz_ = playHz_; increment_ = playHz_/osr_; }
+            // Switching rates resets history. At 1x the loop correction
+            // has already updated increment_ and no filter reads history.
+            last = value;
+            if (RATE > 1) {
+                history_[head_] = history_[head_ + TAPS] = value;
+                if (++head_ == TAPS) head_ = 0;
+                if (playHz_ != incrementHz_) { incrementHz_ = playHz_; increment_ = playHz_/osr_; }
+            }
             phase += increment_;
             if (phase >= 1) {
                 phase -= 1; sinceLoop_ = 0;

@@ -81,7 +81,19 @@ private:
     uint64_t nextRevision = 1;
     std::thread worker;
 
-    int writableSlot() {
+    int writableSlot(const SeedSet& family) {
+        // Back pressure during a fade. Once a matching bank is queued,
+        // rebuilding over it can waste a whole build and leave nothing
+        // ready when the audio thread finishes the fade. Let it take the
+        // queued bank first, then read the newest control request. Only
+        // this worker writes slot metadata. New families take priority.
+        bool fading = false, queued = false;
+        for (const auto& slot : slots) {
+            const auto state = slot.state.load(std::memory_order_acquire);
+            if (state == FADING) fading = true;
+            if (state == READY && slot.request.family == family) queued = true;
+        }
+        if (fading && queued) return -1;
         for (int wanted : {FREE, READY}) {
             for (int i = 0; i < 3; ++i) {
                 int expected = wanted;
@@ -108,7 +120,7 @@ private:
                 std::this_thread::sleep_for(std::chrono::milliseconds(3));
                 continue;
             }
-            int index = writableSlot();
+            int index = writableSlot(target.family);
             if (index < 0) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
                 continue;

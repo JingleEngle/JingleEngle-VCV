@@ -361,10 +361,11 @@ Right-click on an empty part of the panel and, below Rack's usual entries, you w
 
 **Output voices.** **Automatic from connected poly CV** (the default) or a fixed count from **1 voice** to **16 voices**.
 
-**Engine quality.** Two choices of sound quality against computer effort. The submenu's title tells you **Full** or **Lower CPU** at a glance.
+**Engine quality.** Three settings let you balance sound quality and CPU use. The submenu's title tells you **Full** or **Lower CPU** at a glance.
 
 - **Oversampling: 2x or Off.** *Oversampling* means working out the sound at twice the sample rate internally and then filtering it down, which cleans away the last traces of aliasing in very bright, high-pitched or heavily zoomed sounds. It is the better choice when you can afford it. **Off** uses about 40% less CPU and, for most notes and most sounds, is very hard to tell apart. **New Fractolians start with oversampling Off.**
 - **Moving controls: Follow on every sample, or Glide between updates.** Normally Fractolian recalculates its window on every sample while ZOOM or POSITION is moving. **Glide between updates** recalculates every few samples and glides smoothly between, which saves **20 to 40% of CPU while zoom or position are moving**. It makes no difference at all to a sound whose controls are still. Only extremely fast, audio-rate modulation of zoom or position with the slews turned right down would reveal the difference, as a faint extra shimmer. Follow on every sample is the default.
+- **Roughness updates.** Each change to ROUGH can rebuild all four source waves. **Limit to 30 Hz** sends the latest knob or CV value up to 30 times a second. It reduces the time spent crossfading between sets of waves. Fast sweeps may pass through different intermediate sounds. Choose **Full rate** for the original response. Pitch, audio, seed changes and formula changes are unaffected by this limit. New modules start with the limit on. Patches saved before 2.8.6 open at Full rate.
 
 <a id="waveshape-preview"></a>**Waveshape preview: 30 fps or 7 fps.** How many times per second the SOURCE and OUTPUT windows redraw. **30 fps** is smoothest; **7 fps** is lighter on your graphics, and is the default for new modules. This affects only the pictures, never the sound.
 
@@ -385,7 +386,7 @@ Fractolian does a good deal of arithmetic on every sample, and a patch with many
 3. **Play only the voices you need.** Every voice does its own full share of the work, so eight voices cost several times what one does. If a polyphonic cable carries 16 channels but you only play four notes, set the voice count on your MIDI-to-CV module (or in **Output voices**) to match.
 4. **Send ZOOM and POSITION modulation monophonically when you can.** When all voices share the same window, Fractolian can do some of the window arithmetic once for all of them. Separate polyphonic CV on ZOOM or POSITION obliges it to do that work for each voice separately.
 5. **Let still things be still.** A voice whose controls are not moving does markedly less work than one whose controls are, so a slow LFO costs much less than a fast one.
-6. **Do not sweep ROUGH quickly.** Each change of ROUGH means growing four new waves in the background. It is done off the audio thread, so it will not crackle, but it is wasted effort if you are only passing through.
+6. **Limit ROUGH updates** when you modulate ROUGH. In an older patch, right-click Fractolian and choose **Engine quality → Roughness updates → Limit to 30 Hz**.
 7. **Keep the preview at 7 fps.** This eases the load on your graphics rather than on the audio, but on a busy screen every bit helps.
 8. **Unplug what you are not using.** With nothing patched into OUT, Fractolian makes no sound and does almost no work. While it is on screen, it computes a single voice just to keep the OUTPUT window alive.
 
@@ -405,7 +406,7 @@ Fractolian does a good deal of arithmetic on every sample, and a patch with many
 
 **CPU is too high.** See [On Thrift](#on-thrift-keeping-the-cpu-happy).
 
-**I opened an old patch and it sounds different from a new module.** New modules start with lighter engine settings (oversampling Off, 7 fps preview). Saved patches keep whatever settings they were saved with, so an old patch may be on 2x oversampling. Both are correct; check **Engine quality** in the menu.
+**I opened an old patch and it sounds different from a new module.** New modules start with lighter engine settings (oversampling Off, Roughness updates limited to 30 Hz, 7 fps preview). Saved patches keep whatever settings they were saved with, so an old patch may be on 2x oversampling. Both are correct; check **Engine quality** in the menu.
 
 <a id="opening-patches-made-before-265"></a>**I opened an older patch and Fractolian is missing.** Rack warns about a missing module called *Fractolian/FractalXY*, *JingleEngleFractal/FractalXY* or *JingleEngle/FractalXY*, and where Fractolian sat there is a gap. Do not save over the patch. Here is why it happens, and the cure.
 
@@ -450,7 +451,7 @@ Going back to the separate plugin, the trick works in reverse: **Make a copy for
 | *n* ch | | | Number of voices playing |
 | OUT | polyphonic, 1 to 16 channels | | The sound |
 
-**Right-click menu:** preset controls · Position motion (Scan / **Bend** / Crossfade) · Output voices (**Automatic** / 1 to 16) · Engine quality (oversampling 2x / **Off**; moving controls **every sample** / glide) · Waveshape preview (30 / **7** fps) · Panel theme (**JingleEngle** / jaynothin's practical theme) · Randomize also picks a formula (**on**) · Patches from older versions (fix a patch from the separate plugins / copy for them). Defaults in bold.
+**Right-click menu:** preset controls · Position motion (Scan / **Bend** / Crossfade) · Output voices (**Automatic** / 1 to 16) · Engine quality (oversampling 2x / **Off**; moving controls **every sample** / glide, Roughness updates Full rate / **Limit to 30 Hz**) · Waveshape preview (30 / **7** fps) · Panel theme (**JingleEngle** / jaynothin's practical theme) · Randomize also picks a formula (**on**) · Patches from older versions (fix a patch from the separate plugins / copy for them). Defaults in bold.
 
 ---
 

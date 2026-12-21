@@ -84,6 +84,8 @@ private:
     double modSpeed = 1.0, modDepth = 0.5;
     double inLowPitch = -1e9, inHighPitch = -1e9, tankLowPitch = -1e9, tankHighPitch = -1e9, modShape = -1.0;
     int bendsMoving = 0;   // bends still gliding toward their targets
+    // Values after applying Decay split, before loop gain and guard.
+    double cachedDecay = -1, cachedSplit = -1, innerDecay = 0, outerDecay = 0;
     bool frozen = false;
     double fade = 1.0, fadeStep = 1.0 / 44100.0, fadeDir = 1.0;
 

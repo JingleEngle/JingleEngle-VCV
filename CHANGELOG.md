@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.6
+
+- **Fractolian** uses less CPU during modulation by sharing calculations across voices and skipping repeated work when controls stay still.
+- **Roughness updates** in the **Engine quality** menu now offers **Limit to 30 Hz**. New modules use this setting to reduce background waveform builds and crossfades. Older patches keep **Full rate**. Fast ROUGH sweeps can sound different with the limit on. Seed and formula changes still go through immediately.
+- **Rift** stops recalculating bends once they stop moving and reuses the Decay Split gains while their inputs stay the same.
+
 ## 2.8.5
 
 - Rift: **bend locks**. A small red button at the upper right of each bend knob locks it: a locked knob (lit bright red) is skipped by RANDOM (button, trigger and menu) and by Rack's Randomize. It still turns by hand, follows its CV and resets with STOCK. Locks are saved with the patch.

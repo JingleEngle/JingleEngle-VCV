@@ -126,6 +126,10 @@ struct Fractolian : Module {
     // patch. The audio thread applies a change at the top of process().
     // New modules start on the lighter settings (Jingle, 2.5.5): oversampling Off, 7 fps preview.
     std::atomic<int> engineOversampling{1},engineGlide{0};
+    // Coalesce continuous Roughness requests, never audio or pitch.
+    // Old patches load with the original unrestricted request rate.
+    std::atomic<bool> limitRoughness{true};
+    unsigned roughnessWait = 0;
     int appliedOversampling=fractal::live::OVERSAMPLE,appliedGlide=0;
     // How often the SOURCE and OUTPUT scopes are redrawn, chosen from the
     // right-click menu and saved with the patch. Only the widget reads it.
@@ -212,7 +216,8 @@ struct Fractolian : Module {
     }
     void updateSeedParameters() {
         for(int i=0;i<4;++i) {
-            uint32_t pending=pendingSeeds[i].exchange(0,std::memory_order_relaxed);
+            uint32_t pending=pendingSeeds[i].load(std::memory_order_relaxed);
+            if(pending)pending=pendingSeeds[i].exchange(0,std::memory_order_relaxed);
             if(pending)setSeed(i,pending);
             else if(params[SEED_A+i].getValue()!=lastSeedProxy[i])setSeed(i,exactSeed(params[SEED_A+i].getValue()));
         }
@@ -327,6 +332,21 @@ struct Fractolian : Module {
         }
         if(!reset&&raw==lastControls[c])return;
         auto& t=targets[c];const auto& before=lastControls[c];
+        // A chord often has polyphonic pitch and one shared set of
+        // modulations. Channel zero has already decoded those controls.
+        // Keep each voice's own note and independent slew/filter state.
+        if (common && c > 0 && (polyMask & ~(1u<<3)) == 0) {
+            const double hz = t.frequency;
+            t = targets[0];
+            if (polyMask & (1u<<3)) {
+                t.frequency = (!reset && raw[3] == before[3] && raw[12] == before[12])
+                    ? hz : std::min(lastSampleRate*.42,
+                        261.6255653005986*fractal::fastmath::exp2(fractal::safe(raw[3],-16,16,-.25)));
+            }
+            lastControls[c] = raw;
+            if (reset) voices[c].initialize(t); else voices[c].setTargets(t);
+            return;
+        }
         t.x=fractal::safe(raw[0],0,1,.5);t.y=fractal::safe(raw[1],0,1,.5);
         t.smoothing=fractal::safe(raw[2],0,1,.25);
         if(reset||raw[3]!=before[3]||raw[12]!=before[12])t.frequency=std::min(lastSampleRate*.42,
@@ -346,6 +366,7 @@ struct Fractolian : Module {
     void process(const ProcessArgs& args) override {
         if(args.sampleRate!=lastSampleRate) {
             lastSampleRate=args.sampleRate;
+            roughnessWait=0;
             for(auto& v:voices)v.setSampleRate(lastSampleRate);
             telemetryRemaining=1;
         }
@@ -398,7 +419,16 @@ struct Fractolian : Module {
             updateSeedParameters();
             fractal::live::SourceRequest next;next.family=currentSeeds();
             next.roughness=fractal::safe(mod(ROUGH_PARAM,ROUGH_INPUT,ROUGH_ATT,0),0,1,.68);
-            if(next!=requested) {requested=next;builder.request.store(next);}
+            // The first edit and all seed/formula changes go through at
+            // once. Once the interval expires, send the newest value, so
+            // the end of a gesture always reaches its final setting.
+            const bool limited=limitRoughness.load(std::memory_order_relaxed);
+            roughnessWait=limited && roughnessWait>16 ? roughnessWait-16 : 0;
+            if(next!=requested && (!roughnessWait || next.family!=requested.family)) {
+                requested=next;
+                builder.request.store(next);
+                roughnessWait=limited ? static_cast<unsigned>(std::ceil(args.sampleRate/30.)) : 0;
+            }
             if(previous<0) {
                 int ready=builder.takeReady(requested.family,active>=0?builder.slots[active].version:std::numeric_limits<uint64_t>::max());
                 if(ready>=0) {
@@ -415,12 +445,18 @@ struct Fractolian : Module {
         if(renderCount && bank) {
             // Polyphonic window controls generally have different trajectories;
             // avoid probing a shared cache when that input topology cannot help.
-            uint32_t polyMask=polyControls();
-            auto common=controlValues(0);
-            auto* windowCache=(polyMask&0x3c0u)?nullptr:&sharedFrame;
-            for(int c=0;c<renderCount;++c) {
-                updateTarget(c,!outputWasConnected||c>=voiceChannels,&common,polyMask);
-                outputs[AUDIO_OUTPUT].setVoltage(static_cast<float>(5*voices[c].process(bank,old,bankMix,windowCache)),c);
+            if(renderCount==1) {
+                // A single voice can use its local window directly.
+                updateTarget(0,!outputWasConnected||voiceChannels<1);
+                outputs[AUDIO_OUTPUT].setVoltage(static_cast<float>(5*voices[0].process(bank,old,bankMix,nullptr)),0);
+            } else {
+                const uint32_t polyMask=polyControls();
+                const auto common=controlValues(0);
+                auto* windowCache=(polyMask&0x3c0u)?nullptr:&sharedFrame;
+                for(int c=0;c<renderCount;++c) {
+                    updateTarget(c,!outputWasConnected||c>=voiceChannels,&common,polyMask);
+                    outputs[AUDIO_OUTPUT].setVoltage(static_cast<float>(5*voices[c].process(bank,old,bankMix,windowCache)),c);
+                }
             }
             if(scope.armed)
                 scope.sample(outputs[AUDIO_OUTPUT].getVoltage(0), voices[0].phase, voices[0].playFrequency(), lastSampleRate);
@@ -536,9 +572,12 @@ struct Fractolian : Module {
         json_t* engine=json_object();
         json_object_set_new(engine,"oversampling",json_integer(engineOversampling.load()));
         json_object_set_new(engine,"controlGlide",json_boolean(engineGlide.load()!=0));
+        json_object_set_new(engine,"limitRoughness",json_boolean(limitRoughness.load()));
         return engine;
     }
     void engineFromJson(json_t* engine) {
+        // Presets saved before this option followed every source request.
+        limitRoughness.store(json_is_object(engine) && json_is_true(json_object_get(engine,"limitRoughness")));
         if(!json_is_object(engine))return;
         auto* oversampling=json_object_get(engine,"oversampling");
         if(json_is_integer(oversampling))
